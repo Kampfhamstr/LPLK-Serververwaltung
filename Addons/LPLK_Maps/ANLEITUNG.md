@@ -1,7 +1,7 @@
-# LPLK_Maps 0.4.33
+# LPLK_Maps 0.4.34
 
-[Plugin](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/maps-0.4.33-new-maps-text/LPLK_Maps.zip) · [Quellen](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/maps-0.4.33-new-maps-text/LPLK-Plugins-Source.zip)
+[Plugin](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/maps-0.4.34-scrolling/LPLK_Maps.zip) · [Quellen](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/maps-0.4.34-scrolling/LPLK-Plugins-Source.zip)
 
-[Drei Tage Vorrang, 14 Tage NEW](../../docs/NEW-MAPS-DREI-TAGE.md)
+[Lauftext im Mapvote](../../docs/MAPVOTE-LAUFTEXT.md)
 
 [Lunacy-Abstimmung](../../docs/LUNACY-NEUE-MAPS-20261126.md)
