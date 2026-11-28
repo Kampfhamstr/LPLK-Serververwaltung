@@ -1,6 +1,6 @@
 # LPLK CS2-Plugins
 
-[Facade: Hintergrundgeräusche abschalten](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/tag/facade-sounds-0.1.0) · [Anleitung und Prüfgrenzen](Addons/LPLK_FacadeSounds/README.md)
+[Facade: Hintergrundgeräusche abschalten](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/tag/facade-sounds-0.1.1) · [Anleitung und Prüfgrenzen](Addons/LPLK_FacadeSounds/README.md)
 
 [Maps 0.4.34: Lauftext für lange Mapvote-Einträge](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/tag/maps-0.4.34-scrolling) · [Regel und Prüfstand](docs/MAPVOTE-LAUFTEXT.md)
 

@@ -9,7 +9,7 @@ using SwiftlyS2.Shared.Plugins;
 using SwiftlyS2.Shared.SchemaDefinitions;
 
 namespace LPLK_FacadeSounds;
-[PluginMetadata(Id="LPLK_FacadeSounds",Name="LPLK_FacadeSounds",Version="0.1.0",Author="LPLK",Description="Disables Facade background soundscapes",MinimumAPIVersion="1.4.14")]
+[PluginMetadata(Id="LPLK_FacadeSounds",Name="LPLK_FacadeSounds",Version="0.1.1",Author="LPLK",Description="Disables Facade background soundscapes and their proxies",MinimumAPIVersion="1.4.14")]
 public sealed class Plugin(ISwiftlyCore core):BasePlugin(core)
 {
     private const string Workshop="3444502246";
@@ -19,7 +19,7 @@ public sealed class Plugin(ISwiftlyCore core):BasePlugin(core)
         "facade.trampb","facade.mid","facade.bsite","facade.connector","facade.ctspawn",
         "facade.ctahall","facade.office","facade.reception"
     };
-    private readonly HashSet<string> owned=new(StringComparer.Ordinal);
+    private readonly HashSet<int> owned=[];
     private bool active;
     private int generation;
     private string? error;
@@ -42,14 +42,17 @@ public sealed class Plugin(ISwiftlyCore core):BasePlugin(core)
     private void MapLoad(IOnMapLoadEvent _){generation++;owned.Clear();error=null;Schedule();}
     private void MapUnload(IOnMapUnloadEvent _){generation++;owned.Clear();error=null;}
     private CEnvSoundscape[] Sources()=>Core.EntitySystem.GetAllEntitiesByDesignerName<CEnvSoundscape>("env_soundscape")
-        .Where(e=>e.IsValid&&Names.Contains(e.SoundscapeName)).ToArray();
+        .Where(e=>e.IsValid&&Names.Contains(e.SoundscapeName))
+        .Concat(Core.EntitySystem.GetAllEntitiesByDesignerName<CEnvSoundscapeProxy>("env_soundscape_proxy")
+            .Where(e=>e.IsValid&&e.ProxySoundscape.Value is {IsValid:true} parent&&Names.Contains(parent.SoundscapeName))
+            .Select(e=>e.As<CEnvSoundscape>())).ToArray();
     private void Apply()
     {
         if(!active||!Target())return;
         try
         {
             foreach(var source in Sources())
-                if(!source.Disabled){owned.Add(source.SoundscapeName);source.Disabled=true;}
+                if(!source.Disabled){owned.Add(source.SoundscapeEntityListId);source.Disabled=true;}
             error=null;
         }
         catch(Exception exception){error=exception.GetType().Name;Core.Logger.LogError(exception,"Facade background soundscape change failed");}
@@ -59,7 +62,7 @@ public sealed class Plugin(ISwiftlyCore core):BasePlugin(core)
         active=false;generation++;
         Core.Event.OnMapLoad-=MapLoad;
         Core.Event.OnMapUnload-=MapUnload;
-        if(Target())foreach(var source in Sources())if(owned.Contains(source.SoundscapeName)&&source.Disabled)source.Disabled=false;
+        if(Target())foreach(var source in Sources())if(owned.Contains(source.SoundscapeEntityListId)&&source.Disabled)source.Disabled=false;
         owned.Clear();
     }
     [Command("lplk_facade_sounds")]
@@ -67,6 +70,6 @@ public sealed class Plugin(ISwiftlyCore core):BasePlugin(core)
     {
         if(context.IsSentByPlayer||context.Sender is not null||context.Args.Length!=0)return;
         var sources=Target()?Sources():[];
-        context.Reply("LPLK_FACADE_SOUNDS "+JsonSerializer.Serialize(new{version="0.1.0",workshopId=Core.Engine.WorkshopId,target=Target(),matched=sources.Length,disabled=sources.Count(e=>e.Disabled),changed=owned.Count,error}));
+        context.Reply("LPLK_FACADE_SOUNDS "+JsonSerializer.Serialize(new{version="0.1.1",workshopId=Core.Engine.WorkshopId,target=Target(),matched=sources.Length,primary=sources.Count(e=>e.DesignerName=="env_soundscape"),proxies=sources.Count(e=>e.DesignerName=="env_soundscape_proxy"),disabled=sources.Count(e=>e.Disabled),changed=owned.Count,error}));
     }
 }
