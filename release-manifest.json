@@ -1,5 +1,5 @@
 {
-  "tag": "maps-0.4.34-scrolling",
+  "tag": "facade-sounds-0.1.0",
   "versions": {
     "AddonsManager": "2.0.3-lplk.7",
     "LPLK_Admin": "0.11.14",
@@ -24,7 +24,8 @@
     "LPLK_Workshop": "0.1.3",
     "LPLK_Zombie": "0.1.6",
     "SerververwaltungBridge": "1.8.6",
-    "LPLK_LambdaSounds": "0.1.0"
+    "LPLK_LambdaSounds": "0.1.0",
+    "LPLK_FacadeSounds": "0.1.0"
   },
   "packages": [
     {
@@ -170,6 +171,12 @@
       "path": "Addons/LPLK_LambdaSounds/Build/LPLK_LambdaSounds.zip",
       "sha256": "c3b31924e55f9a251a704000c3805584d31763a491747ce126a5b8b7b06c7bfa",
       "bytes": 45863
+    },
+    {
+      "name": "LPLK_FacadeSounds.zip",
+      "path": "Addons/LPLK_FacadeSounds/Build/LPLK_FacadeSounds.zip",
+      "sha256": "2f97ccb28165899c014bc7271705dc35e308a5ae54c18a596d8b65dc948cf1ed",
+      "bytes": 45580
     }
   ],
   "compiledSources": {
@@ -648,6 +655,14 @@
       "Addons/_Gemeinsam/DeferredJson.cs": "f0098d02220b2e6b85349eb2c155c0e2b4be02041274624ebdc3d74dddb0e043",
       "Addons/_Gemeinsam/RoundData.cs": "3d1672d2930dbc49f7991902f14af27ccbb56dc269446e33deec08537304cec2",
       "Addons/_Gemeinsam/RoundFileStore.cs": "61a770a4e31853f4494055fc1ea7643fba4b64026367277f144cfcd04f25b87e"
+    },
+    "LPLK_FacadeSounds": {
+      "Addons/LPLK_FacadeSounds/Rohskripte/LPLK_FacadeSounds.csproj": "682ea17c681629d7375b12d975ace4e466fbbf94cd1168def6f3b7958c2c4639",
+      "Addons/LPLK_FacadeSounds/Rohskripte/Plugin.cs": "71e7e5b15fd408e2abf0e4a4e4d59e0f08cfee31433156e77a095f94207ddd48",
+      "Addons/_Gemeinsam/ChatTheme.cs": "b2cbf26e0e63559c7a1535487946535be7c9ffb09322bb2b683afce6f6f71497",
+      "Addons/_Gemeinsam/DeferredJson.cs": "f0098d02220b2e6b85349eb2c155c0e2b4be02041274624ebdc3d74dddb0e043",
+      "Addons/_Gemeinsam/RoundData.cs": "3d1672d2930dbc49f7991902f14af27ccbb56dc269446e33deec08537304cec2",
+      "Addons/_Gemeinsam/RoundFileStore.cs": "61a770a4e31853f4494055fc1ea7643fba4b64026367277f144cfcd04f25b87e"
     }
   },
   "sourcePathMappings": {
@@ -666,25 +681,16 @@
     }
   },
   "validation": {
-    "mapParity": 250,
-    "mapsCompatibility": 445,
-    "resolvedFrameworkReferences": 233,
-    "api": "1.4.14+bfffbdb137b94eb7dc0e06786b499a185066e285",
-    "scrollStyle": "ScrollLeftLoop",
-    "promotionDays": 3,
-    "newDays": 14,
+    "nativeTest": true,
+    "disabledSoundscapes": 13,
+    "stockNegativeControls": true,
     "nativeServers": [
-      "89450e53",
-      "153ae3e6",
-      "8528b30f"
+      "test",
+      "atlas",
+      "inner"
     ],
-    "activationTimesPreserved": true,
     "clientAcceptancePending": true,
-    "limitations": [
-      "Human CS2 visual acceptance of scrolling is pending.",
-      "Native tests validate loading and state preservation; no human gameplay acceptance.",
-      "Existing NU1902 transitive MySqlConnector and CS0436 harness warnings remain."
-    ]
+    "processesAndConfigurationsPreserved": true
   },
   "shippedProjectHashes": {
     "AddonsManager": "03bcbace93513383826bb09e42a6a5b5b1dcf4b0c53fa0bcd1d53f6db1038575",
@@ -710,6 +716,7 @@
     "LPLK_Workshop": "eec75e6febd3a12528a46d94e19f9e161093b43427ec6f6eca0d0c9b723919bd",
     "LPLK_Zombie": "b6b06afccb345bcfe6d4d61070fc92b17e8021f692332ab5a805d3b2929f5c29",
     "SerververwaltungBridge": "fa0d61256d69cdc089ad0332794d3ad6a0c00b088ccc79bec0a65d14530fdbe0",
-    "LPLK_LambdaSounds": "fce45e1791e5ba8af4ed78c04cdbcfcf1883cd6ac19dab38e62fc061676c5f3a"
+    "LPLK_LambdaSounds": "fce45e1791e5ba8af4ed78c04cdbcfcf1883cd6ac19dab38e62fc061676c5f3a",
+    "LPLK_FacadeSounds": "682ea17c681629d7375b12d975ace4e466fbbf94cd1168def6f3b7958c2c4639"
   }
 }
