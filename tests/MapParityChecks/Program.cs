@@ -266,6 +266,7 @@ using(var w=new World(settings))
  w.Call("InitializeNominations",nomSession with{ServerCount=99});Check(File.ReadAllText(path)=="{broken","Map readiness retry cannot overwrite corrupt state");
 }
 LunacyChecks.Run(Check,settings);
+WorkshopIsolationChecks.Run(Check);
 PromotionChecks.Run(Check);
 using(var w=new World(settings))
 {

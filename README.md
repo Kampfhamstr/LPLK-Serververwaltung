@@ -1,5 +1,7 @@
 # LPLK CS2-Plugins
 
+[Maps 0.4.36: robuster Workshop-Abgleich, nur Testserver](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/tag/maps-0.4.36-workshop-isolation) · [Prüfstand](docs/WORKSHOP-ABGLEICH.md)
+
 [Maps 0.4.35: Lunacy wie Flying Scoutsman](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/tag/maps-0.4.35-flying-scoutsman) · [Regel und Prüfstand](docs/LUNACY-FLYING-SCOUTSMAN.md)
 
 [Facade: Hintergrundgeräusche abschalten](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/tag/facade-sounds-0.1.1) · [Anleitung und Prüfgrenzen](Addons/LPLK_FacadeSounds/README.md)

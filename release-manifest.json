@@ -1,5 +1,5 @@
 {
-  "tag": "maps-0.4.35-flying-scoutsman",
+  "tag": "maps-0.4.36-workshop-isolation",
   "versions": {
     "AddonsManager": "2.0.3-lplk.7",
     "LPLK_Admin": "0.11.14",
@@ -11,7 +11,7 @@
     "LPLK_Demos": "0.2.5",
     "LPLK_Economy": "0.12.17",
     "LPLK_Fluch": "0.1.11",
-    "LPLK_Maps": "0.4.35",
+    "LPLK_Maps": "0.4.36",
     "LPLK_NadeEffects": "0.1.11",
     "LPLK_Parachute": "0.1.14",
     "LPLK_Sounds": "0.1.18",
@@ -157,8 +157,8 @@
     {
       "name": "LPLK_Maps.zip",
       "path": "Addons/LPLK_Maps/Build/LPLK_Maps.zip",
-      "sha256": "5bccee4dccc8b0787f0409de3c003aed4d18be20d1351a7b10640bd2fc85e943",
-      "bytes": 227589
+      "sha256": "42d491ae82b5fe8d80881ee4201808dabd104989d4d9ff8d4c2e595784798322",
+      "bytes": 228670
     },
     {
       "name": "LPLK_Teams.zip",
@@ -388,9 +388,9 @@
     },
     "LPLK_Maps": {
       "Addons/LPLK_Maps/Rohskripte/CameraSafety.cs": "f97f430e43ea2037d758959e2d630ebef2455d92798b0576e609a47dcb76a52e",
-      "Addons/LPLK_Maps/Rohskripte/ExtraWorkshopMapsPlugin.cs": "678eb3e84a302775dc39e7d7192101189e6a35e98fd52738919e673521f2e1e3",
-      "Addons/LPLK_Maps/Rohskripte/IdleRotation.cs": "90ecac12750ae8feac868b8a018af1a4ce1a787edd061927eddda835bb4635d5",
-      "Addons/LPLK_Maps/Rohskripte/LPLK_Maps.csproj": "bc6a70a89e00be4a64adfa5914d25e88650dd1e3ab5e3864d3db52f77474a4b7",
+      "Addons/LPLK_Maps/Rohskripte/ExtraWorkshopMapsPlugin.cs": "5e95306abb3c877e870373eeac6424001e538c3a0577d8c9eff113bc811223cb",
+      "Addons/LPLK_Maps/Rohskripte/IdleRotation.cs": "60cb57f0d4bea88391d688dc68d81691208047ff68b872672d8fad487d56fce4",
+      "Addons/LPLK_Maps/Rohskripte/LPLK_Maps.csproj": "7e59b80fcf00674c1eee8cdc7113e0c4b206cf33a8fcbe4e7b2a3d83c6ea216e",
       "Addons/LPLK_Maps/Rohskripte/LastVoteHistory.cs": "0145052332780f47c2ce55a39ae98f860c449e03915fd429145d04072d6518d3",
       "Addons/LPLK_Maps/Rohskripte/LastVoteMenu.cs": "f3f5a1dfd9446bdcbd8c70532d030d46594cc954005d58e9273c093cf48492a2",
       "Addons/LPLK_Maps/Rohskripte/LunacyGravity.cs": "17c04f78ba277b0cc6f5e7298a3d4af9904447db4c2b80ca624663625636a447",
@@ -399,21 +399,21 @@
       "Addons/LPLK_Maps/Rohskripte/MapAdmin.cs": "c237a574f1613384448f9b37e3b6ac0876dca9b674d55bee0c1a478d455bea17",
       "Addons/LPLK_Maps/Rohskripte/MapAudit.cs": "fd8064c7eb298f1fe99f278fc54c269a828b5c75c07dbec932a8fc68bc9d6f6e",
       "Addons/LPLK_Maps/Rohskripte/MapAuditJournal.cs": "f06d8724abc445295bb4e99a74cf27bed754c8ae2053be11bc907c31f1406df5",
-      "Addons/LPLK_Maps/Rohskripte/MapCatalog.cs": "b03f3494ee767d04f724ffb0f688f3a1219ab187261737406eba8308baa3094f",
+      "Addons/LPLK_Maps/Rohskripte/MapCatalog.cs": "5585de3187509aacc4a8b9b1139e1d19ec70713f8a01c29578eb464a7bfe6172",
       "Addons/LPLK_Maps/Rohskripte/MapParity.cs": "37fd56bb34c1701f481f9a0c2400f318a5a42735f9086b0ca97a343f11c9e4ef",
       "Addons/LPLK_Maps/Rohskripte/MapParityPolicy.cs": "f46ceda78b49d62092180e69ca45d01365362d865165c4d6fd1ca89c495ee44e",
       "Addons/LPLK_Maps/Rohskripte/MapParityProbe.cs": "21fe0bfe16275467430be30ccce3c80f54e63bfa9349f5b4023b9770541b868c",
-      "Addons/LPLK_Maps/Rohskripte/MapPolicy.cs": "61cd7ea868ba25e1342586e1fbab8a6d2ee9ae29c62af46deb7ff1aacfbb0bfb",
+      "Addons/LPLK_Maps/Rohskripte/MapPolicy.cs": "6122cbc843101fde59b4bbb6e7e81b4a8d509fd6957eec1ed100564424cf1129",
       "Addons/LPLK_Maps/Rohskripte/MapSettingsFile.cs": "1bd0713f1fa4a135643d1c6c1781a2d1698e1c29b5d0a5e8aab2d5c99350fd00",
       "Addons/LPLK_Maps/Rohskripte/NewMapActivationProbe.cs": "480b83a16ee13871f650151cbb120e7ce111d18cb5d3d6688085586ab53a1b90",
       "Addons/LPLK_Maps/Rohskripte/NewMapActivationState.cs": "90c1134085bf5f429e727b1e7b160f274ec26bcd932af380f39b8accdd26270d",
       "Addons/LPLK_Maps/Rohskripte/NewMapMarkers.cs": "02ba6e3dfc7c1b16afefde5449340231092a7d0d7fa0264575af73d59b5a1565",
       "Addons/LPLK_Maps/Rohskripte/NominationPersistence.cs": "2ef4b46c5b6ac8d761e4ebe17a516d8b7f33d4ca340fd3c98c08d21a95a0ed6d",
       "Addons/LPLK_Maps/Rohskripte/NominationState.cs": "3aeca26fbf029a530d14db2473a1aeb58ba19698b85234b9827f0cc9c8835885",
-      "Addons/LPLK_Maps/Rohskripte/Plugin.cs": "54d54dae1070d16c1839cbc757ae9637bed03ddabf01448cdfb7091ab67fe42b",
+      "Addons/LPLK_Maps/Rohskripte/Plugin.cs": "f2de2d4e771f64e1e8cdef0471d9756905691140c09e5c690a499ce9f360b8cb",
       "Addons/LPLK_Maps/Rohskripte/VpkMaps.cs": "24f264e075cd0a1dba058e03883d5916908f6f62f8cc46f1ce7c3d57958225fd",
       "Addons/LPLK_Maps/Rohskripte/WorkshopCollections.cs": "f21ad979270ca9daa9826727945de54a6578e4ec624931c4b1bca371668b84ad",
-      "Addons/LPLK_Maps/Rohskripte/WorkshopDetails.cs": "0080a06d588b26dd07cf7d30a70f04c88e5aa040f2aca43a5bcc28e93c66e004",
+      "Addons/LPLK_Maps/Rohskripte/WorkshopDetails.cs": "dd01c2f12cd13b4444558e3a13e14b90a8a5d64e1e2be84bd2324dfb8a6dd7cc",
       "Addons/LPLK_Maps/Rohskripte/WorkshopMaintenance.cs": "98a6e78df3bfc239b70e9b9bf4bcf193b54aa36f2332c58711f083176fd22663",
       "Addons/LPLK_Maps/Rohskripte/WorkshopMaintenanceBackend.cs": "d9c8917db2747a21b5754188fa3f0396633d836c2846741863530370fd95959f",
       "Addons/LPLK_Maps/Rohskripte/WorkshopPreparationPlugin.cs": "15961e55b4960d94c26490d37343c5915d15f5fdd322a2bfcc78923e5ab43219",
@@ -682,33 +682,15 @@
     }
   },
   "validation": {
-    "mapParity": 254,
-    "compatibility": 449,
-    "frameworkRefs": 235,
-    "commandFixtures": 15,
-    "movement": {
-      "sv_gravity": 230,
-      "sv_airaccelerate": 20000,
-      "sv_maxspeed": 420,
-      "sv_friction": 4,
-      "sv_enablebunnyhopping": 1,
-      "sv_autobunnyhopping": 0
-    },
-    "nativeReloadAndMapReset": true,
-    "promotionDays": 3,
-    "newDays": 14,
+    "mapChecks": 277,
+    "compatibilityChecks": 449,
+    "nativePartialSteamResponse": true,
     "nativeServers": [
-      "89450e53",
-      "153ae3e6",
-      "8528b30f"
+      "89450e53"
     ],
+    "productionPluginDeployment": false,
     "activationTimesPreserved": true,
-    "clientAcceptancePending": true,
-    "limitations": [
-      "Native engine mocked in local fixtures; native lifecycle receipts are separate.",
-      "Human client acceptance pending.",
-      "Existing NU1902 and CS0436 dependency/test warnings."
-    ]
+    "clientAcceptancePending": true
   },
   "shippedProjectHashes": {
     "AddonsManager": "03bcbace93513383826bb09e42a6a5b5b1dcf4b0c53fa0bcd1d53f6db1038575",
@@ -721,7 +703,7 @@
     "LPLK_Demos": "51b45c0e075ceabb35160a9d27d2d09095fd36ff1c3a91c6ec3f73436a0ac1a9",
     "LPLK_Economy": "5460661d3b5c17bf0f840a3b93f4f561664f36e03793eba3eff659a15bd18acd",
     "LPLK_Fluch": "6aa98287121fe23cd9e4604a39477dcfc10169f71618752710bb961eb8e14dc2",
-    "LPLK_Maps": "bc6a70a89e00be4a64adfa5914d25e88650dd1e3ab5e3864d3db52f77474a4b7",
+    "LPLK_Maps": "7e59b80fcf00674c1eee8cdc7113e0c4b206cf33a8fcbe4e7b2a3d83c6ea216e",
     "LPLK_NadeEffects": "b4ee88dc917b1a4664ce702e66bf08c5fc33e3e201e622bfd9b5915c1c2116cd",
     "LPLK_Parachute": "3bfef9e74abd3386d4c0a4dd16a5ccd9e71c0251796d72200e70e79a9aab9797",
     "LPLK_Sounds": "6f5d5887f420bd47925c6e387cd1ea89edb0da729559229812654370390719f7",

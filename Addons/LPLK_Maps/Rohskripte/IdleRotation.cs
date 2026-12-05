@@ -34,7 +34,7 @@ public sealed class StartupMapGate
 public static partial class MapPolicy
 {
  public static bool EmptyMapEligible(MapEntry m,MapSettings s,IReadOnlySet<string> installed)=>s.Enabled&&!s.MeasurementOnly&&
-  m.Enabled&&m.InPool&&m.IsMap&&!m.Removed&&m.MinPlayers==1&&m.MaxPlayers>=1&&LimitsUsable(m,s)&&
+  m.WorkshopResult==1&&m.Enabled&&m.InPool&&m.IsMap&&!m.Removed&&m.MinPlayers==1&&m.MaxPlayers>=1&&LimitsUsable(m,s)&&
   installed.Contains(m.Id)&&(!s.BuiltinMapsOnly||!m.Workshop)&&!s.ExcludedWorkshopIds.Contains(m.Id);
  public static MapEntry? NextEmptyMap(IEnumerable<MapEntry> choices,string current,string workshop,IReadOnlyList<string> history)
  {

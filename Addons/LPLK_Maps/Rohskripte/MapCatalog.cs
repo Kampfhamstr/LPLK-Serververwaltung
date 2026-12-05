@@ -25,7 +25,7 @@ public sealed partial class Plugin
     private string ConfigPath=>Path.Combine(LPLK.Common.RoundFileStore.GamePath(Core),"addons","swiftlys2","configs","plugins","LPLK_Maps","config.jsonc");
     private string CollectionPath=>Path.Combine(LPLK.Common.RoundFileStore.DataPath(Core),"workshop-cache.json");
     private string WorkshopRoot=>settings.WorkshopPath.Length>0?settings.WorkshopPath:Path.GetFullPath(Path.Combine(LPLK.Common.RoundFileStore.GamePath(Core),"..","bin","linuxsteamrt64","steamapps","workshop","content","730"));
-    private bool Available(MapEntry m)=>CameraMapReady(m)&&m.IsMap&&!m.Removed&&(!settings.BuiltinMapsOnly||!m.Workshop)&&!settings.ExcludedWorkshopIds.Contains(m.Id)&&
+    private bool Available(MapEntry m)=>m.WorkshopResult==1&&CameraMapReady(m)&&m.IsMap&&!m.Removed&&(!settings.BuiltinMapsOnly||!m.Workshop)&&!settings.ExcludedWorkshopIds.Contains(m.Id)&&
         (installed.Contains(m.Id)||(!settings.RequireVpkFile&&m.RemoteMapVerified));
     private bool Votable(MapEntry m)=>Available(m)&&MapPolicy.LimitsUsable(m,settings);
     private bool AdminAvailable(MapEntry m)=>MapPolicy.AdminSelectable(m,installed.Contains(m.Id),CameraMapReady(m));
@@ -99,7 +99,7 @@ public sealed partial class Plugin
                 HashSet<string> collectionIds=[];
                 if(collection.Length>0){var result=await WorkshopCollections.TryFetchAsync(collection,token);if(result.Snapshot is null)throw new InvalidDataException(result.Error);collectionIds.UnionWith(result.Snapshot.MemberIds);}
                 var resolved=ExtraWorkshopMapList.Merge(collectionIds,configuredIds,seedIds,extraIds,previousFileOnly,keepBuiltin);nextFileOnly=resolved.FileOnly;
-                items=await WorkshopDetails.Fetch(resolved.Ids,token);
+                items=await WorkshopDetails.Fetch(resolved.Ids,token,allowUnavailable:true);
             }
             catch(Exception e){error=e is InvalidDataException?e.Message:e.GetType().Name;}
             if(!module.Active)return;
@@ -112,7 +112,10 @@ public sealed partial class Plugin
                 {
                     var next=WorkshopDetails.Merge(maps,items);
                     SaveCatalog(next);fileOnlyMapIds=nextFileOnly;LPLK.Common.DeferredJson.Queue(ExtraSourcePath,fileOnlyMapIds);LPLK.Common.DeferredJson.Queue(CollectionPath,items);
-                    poolMessage=$"Workshop-Abgleich erfolgreich: {items.Count} Einträge";Core.Logger.LogInformation("LPLK_Maps: {Message}",poolMessage);Scan();WriteStatus();
+                    var unavailable=items.Where(i=>i.Result!=1).ToArray();
+                    poolMessage=$"Workshop-Abgleich erfolgreich: {items.Count-unavailable.Length} Einträge";
+                    if(unavailable.Length>0)poolMessage+=$"; {unavailable.Length} nicht erreichbar (aus Auswahl ausgeschlossen): "+string.Join(", ",unavailable.Take(20).Select(i=>$"{i.Id} [Steam {i.Result}]"));
+                    Core.Logger.LogInformation("LPLK_Maps: {Message}",poolMessage);Scan();WriteStatus();
                 }
                 catch(Exception e){poolMessage="Workshop-Abgleich konnte nicht vollständig gespeichert werden";Core.Logger.LogWarning(e,"LPLK_Maps: {Message}",poolMessage);}
             });
@@ -175,7 +178,7 @@ public sealed partial class Plugin
             probeId=null;
         }
         var candidate=maps.FirstOrDefault(m=>!automaticBlocked.Contains(m.Id)&&PreparedMapReady(m)&&m.InPool&&m.Enabled&&!m.Removed&&m.IsMap&&!MapPolicy.Measured(m)&&
-            (m.LastProbeAt is null||DateTimeOffset.UtcNow-m.LastProbeAt>TimeSpan.FromHours(6))&&!settings.ExcludedWorkshopIds.Contains(m.Id)&&(installed.Contains(m.Id)||m.RemoteMapVerified));
+            m.WorkshopResult==1&&(m.LastProbeAt is null||DateTimeOffset.UtcNow-m.LastProbeAt>TimeSpan.FromHours(6))&&!settings.ExcludedWorkshopIds.Contains(m.Id)&&(installed.Contains(m.Id)||m.RemoteMapVerified));
         if(candidate is null)
         {
             if(probeOrigin is {} origin){probeOrigin=null;var original=maps.FirstOrDefault(m=>m.Id==origin&&Available(m));if(original is not null&&!MapPolicy.Confirmed(original,CurrentMap,Workshop))Schedule(original,3);}

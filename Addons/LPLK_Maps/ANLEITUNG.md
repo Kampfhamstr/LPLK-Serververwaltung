@@ -1,7 +1,7 @@
-# LPLK_Maps 0.4.35
+# LPLK_Maps 0.4.36
 
-[Plugin](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/maps-0.4.35-flying-scoutsman/LPLK_Maps.zip) · [Quellen](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/maps-0.4.35-flying-scoutsman/LPLK-Plugins-Source.zip)
+[Plugin](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/maps-0.4.36-workshop-isolation/LPLK_Maps.zip) · [Quellen](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/maps-0.4.36-workshop-isolation/LPLK-Plugins-Source.zip)
 
-[Flying-Scoutsman-Bewegung auf Lunacy](../../docs/LUNACY-FLYING-SCOUTSMAN.md)
+[Workshop-Abgleich und Prüfgrenzen](../../docs/WORKSHOP-ABGLEICH.md)
 
-[Lunacy-Abstimmung](../../docs/LUNACY-NEUE-MAPS-20261126.md)
+Nur auf Testserver installiert; Produktivübernahme offen. Bestehende Lunacy-Regel: [Flying Scoutsman](../../docs/LUNACY-FLYING-SCOUTSMAN.md).

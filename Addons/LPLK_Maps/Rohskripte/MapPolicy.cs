@@ -24,6 +24,7 @@ public sealed record MapEntry
     public DateTimeOffset? MeasuredAt { get; init; }
     public bool InPool { get; init; } = true;
     public bool RemoteMapVerified { get; init; }
+    public int WorkshopResult { get; init; } = 1;
     public long DownloadBytes { get; init; }
     public string? ProbeError { get; init; }
     public DateTimeOffset? LastProbeAt { get; init; }
@@ -107,7 +108,7 @@ public static partial class MapPolicy
 {
     // Explicit admin choice bypasses gameplay eligibility, never technical validity.
     public static bool AdminSelectable(MapEntry map,bool installed,bool cameraReady)
-        =>map.IsMap&&cameraReady&&(map.Workshop||SafeMapToken(map.Id))&&(installed||map.RemoteMapVerified);
+        =>map.WorkshopResult==1&&map.IsMap&&cameraReady&&(map.Workshop||SafeMapToken(map.Id))&&(installed||map.RemoteMapVerified);
     public static MapEntry CaptureMeasurement(MapEntry map,int t,int ct,int bombSites,int hostages)
     {
         var limits=MeasuredLimits(t,ct,bombSites,hostages,map.ConfiguredMaxPlayers??128);
@@ -167,7 +168,7 @@ public static partial class MapPolicy
         ? (!string.IsNullOrEmpty(workshop) ? workshop==m.Id : string.Equals(m.Name,Path.GetFileName(map),StringComparison.OrdinalIgnoreCase))
         : string.Equals(m.Id,Path.GetFileName(map),StringComparison.OrdinalIgnoreCase);
     public static List<MapEntry> Eligible(IEnumerable<MapEntry> maps,string current,string workshop,int humans,IReadOnlyList<string> history,int cooldown,bool relax=false,bool allowCurrent=false) =>
-        maps.Where(m=>m.Enabled && !m.Removed && m.InPool && m.IsMap && (allowCurrent || !Matches(m,current,workshop)) && (humans==0 || (humans>=m.MinPlayers && humans<=m.MaxPlayers)) &&
+        maps.Where(m=>m.WorkshopResult==1 && m.Enabled && !m.Removed && m.InPool && m.IsMap && (allowCurrent || !Matches(m,current,workshop)) && (humans==0 || (humans>=m.MinPlayers && humans<=m.MaxPlayers)) &&
             (relax || !history.TakeLast(cooldown).Contains(m.Id,StringComparer.OrdinalIgnoreCase))).ToList();
     public static bool CanVote(int team,bool spectators)=>spectators || team is 2 or 3;
     public static bool RtvAllowed(MapSettings s,bool warmup,int rounds,int voters)=>s.Enabled && s.RtvEnabled && (!warmup || s.RtvInWarmup) && rounds>=s.RtvMinRounds && voters>=s.RtvMinPlayers;

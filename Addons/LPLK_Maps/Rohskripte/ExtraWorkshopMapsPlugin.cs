@@ -27,7 +27,7 @@ public sealed partial class Plugin
     var legacy=RamFile.Exists(NewMapMarkerPath)?NewMapMarkers.Parse(RamFile.ReadAllText(NewMapMarkerPath)):new NewMapMarkers();
     // Grandfather the established pool once, independent of scan completion and
     // today's player count. Pending/unapproved maps start only when ready later.
-    newMapActivations=NewMapActivationState.Migrate(maps.Where(m=>m.IsMap&&m.InPool&&m.Enabled&&!m.Removed&&MapPolicy.LimitsUsable(m,settings)).Select(m=>m.Id),legacy,DateTimeOffset.UtcNow);
+    newMapActivations=NewMapActivationState.Migrate(maps.Where(m=>m.WorkshopResult==1&&m.IsMap&&m.InPool&&m.Enabled&&!m.Removed&&MapPolicy.LimitsUsable(m,settings)).Select(m=>m.Id),legacy,DateTimeOffset.UtcNow);
     DeferredJson.Queue(NewMapActivationPath,newMapActivations.Snapshot());
    }
    newMapMarkers=newMapActivations.Markers;
