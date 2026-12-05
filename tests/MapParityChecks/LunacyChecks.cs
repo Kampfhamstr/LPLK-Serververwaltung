@@ -59,14 +59,25 @@ static class LunacyChecks
         using (var world = new World(settings))
         {
             world.Limits["sv_gravity"]=800f;
+            world.Limits["sv_airaccelerate"]=12f;world.Limits["sv_maxspeed"]=320f;world.Limits["sv_friction"]=5.2f;
+            world.Limits["sv_enablebunnyhopping"]=false;world.Limits["sv_autobunnyhopping"]=false;
+            var original=new Dictionary<string,object>(world.Limits);
             world.Call("ApplyLunacyGravity",new object?[]{null});check(world.Limits["sv_gravity"].Equals(800f),"Other map cannot acquire low gravity");
             world.Workshop=LunacyVote.MapId;world.Call("ApplyLunacyGravity",new object?[]{null});
-            check(world.Limits["sv_gravity"].Equals(400f),"Lunacy applies verified gravity 400");
-            world.Call("RestoreLunacyGravity");check(world.Limits["sv_gravity"].Equals(800f),"Map exit restores original gravity");
+            check(world.Limits["sv_gravity"].Equals(230f),"Lunacy applies Flying Scoutsman gravity 230");
+            check(world.Limits["sv_airaccelerate"].Equals(20000f)&&world.Limits["sv_maxspeed"].Equals(420f)&&world.Limits["sv_friction"].Equals(4f)&&world.Limits["sv_enablebunnyhopping"].Equals(true)&&world.Limits["sv_autobunnyhopping"].Equals(false),"Flying Scoutsman air control and movement applied");
+            world.Call("RestoreLunacyGravity");check(original.All(pair=>world.Limits[pair.Key].Equals(pair.Value)),"Map exit restores every original movement value");
             world.Call("ApplyLunacyGravity",new object?[]{null});world.Limits["sv_gravity"]=600f;
-            world.Call("RestoreLunacyGravity");check(world.Limits["sv_gravity"].Equals(600f),"Later admin gravity preserved");
+            world.Limits["sv_airaccelerate"]=100f;
+            world.Call("RestoreLunacyGravity");check(world.Limits["sv_gravity"].Equals(600f)&&world.Limits["sv_airaccelerate"].Equals(100f)&&world.Limits["sv_friction"].Equals(5.2f),"Later admin movement preserved while owned values restored");
+            world.Limits["sv_airaccelerate"]=12f;
             world.Limits["sv_gravity"]=800f;world.IgnoreSet="sv_gravity";world.Call("ApplyLunacyGravity",new object?[]{null});
             check(world.Get<float?>("lunacyOriginalGravity") is null&&world.Get<string?>("lunacyError") is not null,"Rejected native setter is not reported as success");
+            check(original.All(pair=>world.Limits[pair.Key].Equals(pair.Value)),"Partial native write rolls every changed movement value back");
+            world.IgnoreSet="sv_airaccelerate";world.Call("ApplyLunacyGravity",new object?[]{null});
+            check(original.All(pair=>world.Limits[pair.Key].Equals(pair.Value))&&world.Get<float?>("lunacyOriginalGravity") is null,"Air control setter rejection rolls gravity back too");
+            world.IgnoreSet=null;world.Limits.Remove("sv_friction");world.Call("ApplyLunacyGravity",new object?[]{null});
+            check(world.Limits["sv_gravity"].Equals(800f)&&world.Get<float?>("lunacyOriginalGravity") is null,"Missing cvar prevents partial movement activation");
         }
     }
 }

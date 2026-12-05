@@ -6,7 +6,7 @@ public sealed class LunacyVote
 {
     public const string MapId = "3070560242";
     public const int Seconds = 30;
-    public const float Gravity = 400;
+    public const float Gravity = 230;
     private readonly HashSet<ulong> electorate = [];
     private readonly Dictionary<ulong, bool> ballots = [];
     public bool Active { get; private set; }

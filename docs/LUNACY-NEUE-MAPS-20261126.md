@@ -1,3 +1,7 @@
+Aktualisierung 05.12.2026: Ab LPLK_Maps 0.4.35 verwendet die angenommene Low-Gravity-Abstimmung das Bewegungsprofil von Flying Scoutsman (Schwerkraft 230 mit passender Luftsteuerung). [Aktuelle Werte und Prüfstand](LUNACY-FLYING-SCOUTSMAN.md). Die Angabe 400 unten beschreibt die historische Version 0.4.31.
+
+Aktualisierung 28.11.2026: Karachi (3825652304) wurde auf ausdrücklichen Benutzerwunsch aus Mapvote und Nominate auf Atlas und Inner Circle entfernt. Die folgende Viererfreigabe dokumentiert den Stand vom 26.11.; die drei anderen Karten bleiben aktiv. [Aktueller Abschluss](WORKSHOP-MAPS-20261128.md).
+
 # Lunacy und neue Maps – 26.11.2026
 
 Ab 0.4.33 ist die besondere Hervorhebung und Bevorzugung neuer Maps auf drei Tage

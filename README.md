@@ -1,5 +1,7 @@
 # LPLK CS2-Plugins
 
+[Maps 0.4.35: Lunacy wie Flying Scoutsman](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/tag/maps-0.4.35-flying-scoutsman) · [Regel und Prüfstand](docs/LUNACY-FLYING-SCOUTSMAN.md)
+
 [Facade: Hintergrundgeräusche abschalten](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/tag/facade-sounds-0.1.1) · [Anleitung und Prüfgrenzen](Addons/LPLK_FacadeSounds/README.md)
 
 [Maps 0.4.34: Lauftext für lange Mapvote-Einträge](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/tag/maps-0.4.34-scrolling) · [Regel und Prüfstand](docs/MAPVOTE-LAUFTEXT.md)

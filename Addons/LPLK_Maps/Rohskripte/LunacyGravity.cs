@@ -12,7 +12,7 @@ public sealed partial record MapSettings
     public bool LunacyLowGravityVote { get; init; } = true;
 }
 
-public sealed record LunacyGravitySaved(int Schema, NominationSession Session, float Original);
+public sealed record LunacyGravitySaved(int Schema, NominationSession Session, float Original, Dictionary<string,float>? Movement = null);
 
 public sealed partial class Plugin
 {
@@ -20,6 +20,7 @@ public sealed partial class Plugin
     private readonly Dictionary<int, (IPlayer Player, IMenuAPI Menu, ulong Session)> lunacyMenus = [];
     private bool lunacyRoundEnded, lunacyDirectVote, lunacyApplyOnLoad, lunacyRuntimeReady;
     private float? lunacyOriginalGravity, lunacyOriginalRestartDelay;
+    private Dictionary<string,float>? lunacyOriginalMovement;
     private NominationSession? lunacySession;
     private string? lunacyError;
     private string LunacyGravityPath => Path.Combine(RoundFileStore.DataPath(Core), "lunacy-gravity.json");
@@ -44,7 +45,7 @@ public sealed partial class Plugin
         CloseLunacyMenu(player.PlayerID);
         var serial = lunacyVote.Serial; var session = player.SessionId;
         var builder = Core.MenusAPI.CreateBuilder().SetPlayerFrozen(false).Design
-            .SetMenuTitle(MenuColors.Heading("Lunacy mit Low Gravity spielen?"))
+            .SetMenuTitle(MenuColors.Heading("Lunacy: Low Gravity wie Flying Scoutsman?"))
             .Design.SetMaxVisibleItems(5);
         var numbers = new MenuNumbers();
         foreach (bool yes in new[] { true, false })
@@ -114,33 +115,62 @@ public sealed partial class Plugin
         {
             if (!RamFile.Exists(LunacyGravityPath)) return;
             var saved = JsonSerializer.Deserialize<LunacyGravitySaved>(RamFile.ReadAllText(LunacyGravityPath));
-            if (saved is { Schema: 1 } && saved.Session == session && session.Workshop == LunacyVote.MapId &&
+            if (saved is { Schema: 1 or 2 } && saved.Session == session && session.Workshop == LunacyVote.MapId &&
                 float.IsFinite(saved.Original) && saved.Original > 0 && Core.ConVar.Find<float>("sv_gravity") is {} gravity &&
-                (gravity.Value == saved.Original || gravity.Value == LunacyVote.Gravity))
-                ApplyLunacyGravity(saved.Original);
+                (gravity.Value == saved.Original || gravity.Value == LunacyVote.Gravity || saved.Schema==1 && gravity.Value==400))
+            {
+                if(saved.Schema==2 && (saved.Movement is null || !LunacyMovement.Valid(saved.Movement) || saved.Movement["sv_gravity"]!=saved.Original))
+                    throw new InvalidDataException("Ungültiger Lunacy-Bewegungsstatus.");
+                if(saved.Movement is not null && saved.Movement.Any(pair=>ReadLunacyValue(pair.Key) is not {} current || current!=pair.Value && current!=LunacyMovement.Values[pair.Key]))return;
+                ApplyLunacyMovement(saved.Original,saved.Movement);
+            }
         }
         catch (Exception e) { lunacyError = e.GetType().Name; Core.Logger.LogWarning(e, "Lunacy-Schwerkraft konnte nicht wiederhergestellt werden."); }
     }
-    private void ApplyLunacyGravity(float? restoredOriginal = null)
+    private float? ReadLunacyValue(string name)=>LunacyMovement.Boolean(name)
+        ? Core.ConVar.Find<bool>(name) is {} flag ? flag.Value?1f:0f : null
+        : Core.ConVar.Find<float>(name)?.Value;
+    private void SetLunacyValue(string name,float value)
     {
-        if (Workshop != LunacyVote.MapId || Core.ConVar.Find<float>("sv_gravity") is not {} gravity) return;
-        float original = restoredOriginal ?? gravity.Value;
-        if (!float.IsFinite(original) || original <= 0) return;
-        gravity.Value = LunacyVote.Gravity;
-        if (gravity.Value != LunacyVote.Gravity) { lunacyError = "sv_gravity nicht bestätigt"; return; }
-        lunacyOriginalGravity = original; lunacyError = null;
-        SaveLunacyGravity();
+        if(LunacyMovement.Boolean(name)){if(Core.ConVar.Find<bool>(name) is {} flag)flag.Value=value!=0;}
+        else if(Core.ConVar.Find<float>(name) is {} number)number.Value=value;
+    }
+    private void ApplyLunacyGravity(float? restoredOriginal = null)=>ApplyLunacyMovement(restoredOriginal,null);
+    private void ApplyLunacyMovement(float? restoredOriginal,Dictionary<string,float>? restoredMovement)
+    {
+        if(Workshop!=LunacyVote.MapId || lunacyOriginalMovement is not null)return;
+        var before=new Dictionary<string,float>();
+        try
+        {
+            foreach(var name in LunacyMovement.Values.Keys)
+                before[name]=ReadLunacyValue(name)??throw new InvalidOperationException(name+" fehlt");
+            if(!LunacyMovement.Valid(before))throw new InvalidDataException("Ungültige Bewegungswerte.");
+            var original=restoredMovement is null?new Dictionary<string,float>(before):new(restoredMovement);
+            if(restoredOriginal is {} originalGravity)original["sv_gravity"]=originalGravity;
+            if(!LunacyMovement.Valid(original))throw new InvalidDataException("Ungültige ursprüngliche Bewegungswerte.");
+            foreach(var pair in LunacyMovement.Values)SetLunacyValue(pair.Key,pair.Value);
+            if(LunacyMovement.Values.Any(pair=>ReadLunacyValue(pair.Key)!=pair.Value))throw new InvalidOperationException("Flying-Scoutsman-Bewegung nicht bestätigt");
+            lunacyOriginalMovement=original;lunacyOriginalGravity=original["sv_gravity"];lunacyError=null;SaveLunacyGravity();
+        }
+        catch(Exception e)
+        {
+            lunacyOriginalMovement=null;lunacyOriginalGravity=null;
+            foreach(var pair in before)
+                if(ReadLunacyValue(pair.Key)==LunacyMovement.Values[pair.Key])SetLunacyValue(pair.Key,pair.Value);
+            lunacyError=e.GetType().Name;Core.Logger.LogWarning(e,"Lunacy-Bewegungsprofil konnte nicht übernommen werden.");
+        }
     }
     private void SaveLunacyGravity()
     {
         if (lunacyOriginalGravity is {} original && lunacySession is {} session)
-            DeferredJson.Queue(LunacyGravityPath, new LunacyGravitySaved(1, session, original));
+            DeferredJson.Queue(LunacyGravityPath, new LunacyGravitySaved(2, session, original, lunacyOriginalMovement));
     }
     private void RestoreLunacyGravity()
     {
-        if (lunacyOriginalGravity is {} original && Core.ConVar.Find<float>("sv_gravity") is {} gravity && gravity.Value == LunacyVote.Gravity)
-            gravity.Value = original;
-        lunacyOriginalGravity = null;
+        if(lunacyOriginalMovement is {} original)
+            foreach(var pair in original)
+                if(ReadLunacyValue(pair.Key)==LunacyMovement.Values[pair.Key])SetLunacyValue(pair.Key,pair.Value);
+        lunacyOriginalGravity = null;lunacyOriginalMovement=null;
     }
     private void LunacyMapLoaded()
     {
@@ -154,12 +184,13 @@ public sealed partial class Plugin
                 if (!module.Active || serial != generation || Workshop != LunacyVote.MapId) return;
                 lunacySession = CurrentNominationSession();
                 ApplyLunacyGravity();
-                if (lunacyOriginalGravity is not null) Core.PlayerManager.SendLplkChat("[LPLK] Abstimmung angenommen: Lunacy läuft mit Low Gravity (400).");
+                if (lunacyOriginalGravity is not null) Core.PlayerManager.SendLplkChat("[LPLK] Abstimmung angenommen: Lunacy läuft mit Low Gravity wie Flying Scoutsman.");
             });
         }
     }
     private object LunacyStatus() => new { active = lunacyVote.Active, accepted = lunacyApplyOnLoad, yes = lunacyVote.Yes, no = lunacyVote.No,
-        gravity = Core.ConVar.Find<float>("sv_gravity")?.Value, applied = lunacyOriginalGravity is not null, error = lunacyError };
+        gravity = Core.ConVar.Find<float>("sv_gravity")?.Value, applied = lunacyOriginalGravity is not null,
+        profile="Flying Scoutsman",movement=LunacyMovement.Values.Keys.ToDictionary(name=>name,ReadLunacyValue),error = lunacyError };
 
     // One-shot native lifecycle test, using the same gate pattern as the existing
     // nomination/bot reload checks. No client or production command can seed it.
