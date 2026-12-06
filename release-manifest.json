@@ -1,5 +1,5 @@
 {
-  "tag": "write-windows-2026.12.06",
+  "tag": "maps-0.4.38-lunacy-restart-delay",
   "versions": {
     "AddonsManager": "2.0.3-lplk.8",
     "LPLK_Admin": "0.11.14",
@@ -11,7 +11,7 @@
     "LPLK_Demos": "0.2.6",
     "LPLK_Economy": "0.12.18",
     "LPLK_Fluch": "0.1.11",
-    "LPLK_Maps": "0.4.37",
+    "LPLK_Maps": "0.4.38",
     "LPLK_NadeEffects": "0.1.11",
     "LPLK_Parachute": "0.1.14",
     "LPLK_Sounds": "0.1.18",
@@ -175,9 +175,9 @@
     },
     {
       "name": "LPLK_Maps.zip",
-      "path": "outputs/write-windows-verified/LPLK_Maps.zip",
-      "sha256": "6722c0221e13ee48638739e4c14c6dff8c882c89196befc58205a644823e9ec4",
-      "bytes": 234274
+      "path": "outputs/lunacy-delay-verified/LPLK_Maps.zip",
+      "sha256": "8c1f22c219ac64313ffc673901931c8d61c0df34555bab5a57e403f3c777fece",
+      "bytes": 235279
     },
     {
       "name": "LPLK_Surf.zip",
@@ -423,7 +423,7 @@
       "Addons/LPLK_Maps/Rohskripte/IdleRotation.cs": "60cb57f0d4bea88391d688dc68d81691208047ff68b872672d8fad487d56fce4",
       "Addons/LPLK_Maps/Rohskripte/LastVoteHistory.cs": "0145052332780f47c2ce55a39ae98f860c449e03915fd429145d04072d6518d3",
       "Addons/LPLK_Maps/Rohskripte/LastVoteMenu.cs": "f3f5a1dfd9446bdcbd8c70532d030d46594cc954005d58e9273c093cf48492a2",
-      "Addons/LPLK_Maps/Rohskripte/LunacyGravity.cs": "17c04f78ba277b0cc6f5e7298a3d4af9904447db4c2b80ca624663625636a447",
+      "Addons/LPLK_Maps/Rohskripte/LunacyGravity.cs": "bac2c465b51746e3fa057c1b07baeac64099cc329634ba1012b5d963a848a004",
       "Addons/LPLK_Maps/Rohskripte/LunacyMovement.cs": "79a0cc635011e58d6b5636546d55b5313533861f2a006ff61cd7677f5b369dc0",
       "Addons/LPLK_Maps/Rohskripte/LunacyVote.cs": "b622b16caa729c7438614517042b7d929f8a65b114a9021122602e073fe9c8c3",
       "Addons/LPLK_Maps/Rohskripte/MapAdmin.cs": "c237a574f1613384448f9b37e3b6ac0876dca9b674d55bee0c1a478d455bea17",
@@ -440,7 +440,7 @@
       "Addons/LPLK_Maps/Rohskripte/NewMapMarkers.cs": "02ba6e3dfc7c1b16afefde5449340231092a7d0d7fa0264575af73d59b5a1565",
       "Addons/LPLK_Maps/Rohskripte/NominationPersistence.cs": "2ef4b46c5b6ac8d761e4ebe17a516d8b7f33d4ca340fd3c98c08d21a95a0ed6d",
       "Addons/LPLK_Maps/Rohskripte/NominationState.cs": "3aeca26fbf029a530d14db2473a1aeb58ba19698b85234b9827f0cc9c8835885",
-      "Addons/LPLK_Maps/Rohskripte/Plugin.cs": "44abcb17842928a84e704cd658475262ee41f5d76db277d023f9fcfad76008ae",
+      "Addons/LPLK_Maps/Rohskripte/Plugin.cs": "a819dcf819a6a23fd5cbb93e91868389074edcdd3ff5267112c3a53ee26f4eab",
       "Addons/LPLK_Maps/Rohskripte/VpkMaps.cs": "24f264e075cd0a1dba058e03883d5916908f6f62f8cc46f1ce7c3d57958225fd",
       "Addons/LPLK_Maps/Rohskripte/WorkshopCollections.cs": "f21ad979270ca9daa9826727945de54a6578e4ec624931c4b1bca371668b84ad",
       "Addons/LPLK_Maps/Rohskripte/WorkshopDetails.cs": "dd01c2f12cd13b4444558e3a13e14b90a8a5d64e1e2be84bd2324dfb8a6dd7cc",
@@ -459,7 +459,7 @@
       "Addons/_Gemeinsam/RoundData.cs": "3d1672d2930dbc49f7991902f14af27ccbb56dc269446e33deec08537304cec2",
       "Addons/_Gemeinsam/RoundFileStore.cs": "61a770a4e31853f4494055fc1ea7643fba4b64026367277f144cfcd04f25b87e",
       "Addons/_Gemeinsam/RoundWriteWindow.cs": "373688d3888572a86066491f96ca8b997f01bec1061dfe0d822217cc44863720",
-      "Addons/LPLK_Maps/Rohskripte/LPLK_Maps.csproj": "748e8cf7f826ffcad143ff64e990aabaf1e234a5d2531329bad34ded48ed8590"
+      "Addons/LPLK_Maps/Rohskripte/LPLK_Maps.csproj": "b060dc120f9d76a6fe7c3cba26460695c5f617b16d6d32ccaa4b7a4ddb6ec1b4"
     },
     "LPLK_NadeEffects": {
       "Addons/LPLK_NadeEffects/Rohskripte/Administration.cs": "2201c246693f843d64239b1110d2100fb338c38048da05172cf8c0d7506aab59",
@@ -733,43 +733,21 @@
     }
   },
   "validation": {
+    "localMapChecks": 292,
     "testNative": true,
-    "productionProfiles": {
-      "AddonsManager": [
-        "153ae3e6",
-        "8528b30f",
-        "3a587f9e",
-        "cc75df67",
-        "ceda276a",
-        "f222196f"
-      ],
-      "LPLK_Demos": [
-        "153ae3e6",
-        "8528b30f",
-        "3a587f9e",
-        "cc75df67",
-        "ceda276a",
-        "f222196f"
-      ],
-      "LPLK_Economy": [
-        "153ae3e6",
-        "8528b30f",
-        "3a587f9e",
-        "cc75df67"
-      ],
-      "LPLK_Maps": [
-        "153ae3e6",
-        "8528b30f",
-        "3a587f9e",
-        "cc75df67",
-        "ceda276a"
-      ],
-      "LPLK_Surf": [
-        "f222196f"
-      ]
-    },
+    "atlasNative": true,
+    "nativeServers": [
+      "89450e53",
+      "153ae3e6"
+    ],
     "serverRestarts": 0,
-    "surfTestDisabled": true,
+    "forcedMapChanges": 0,
+    "actualIntegerRestartDelay": {
+      "before": 25,
+      "held": 40,
+      "restored": 25,
+      "verified": true
+    },
     "clientAcceptancePending": true
   },
   "shippedProjectHashes": {
@@ -783,7 +761,7 @@
     "LPLK_Demos": "f1f11329ef3159a0c7c0ebb83db712415bdda9c1b2ae1a9041d75975c48dd41e",
     "LPLK_Economy": "bbb468319a7c2b3eecdda8a235a11ce764e14e368ae3b95d470cd12d0ee3b4a0",
     "LPLK_Fluch": "6aa98287121fe23cd9e4604a39477dcfc10169f71618752710bb961eb8e14dc2",
-    "LPLK_Maps": "748e8cf7f826ffcad143ff64e990aabaf1e234a5d2531329bad34ded48ed8590",
+    "LPLK_Maps": "b060dc120f9d76a6fe7c3cba26460695c5f617b16d6d32ccaa4b7a4ddb6ec1b4",
     "LPLK_NadeEffects": "b4ee88dc917b1a4664ce702e66bf08c5fc33e3e201e622bfd9b5915c1c2116cd",
     "LPLK_Parachute": "3bfef9e74abd3386d4c0a4dd16a5ccd9e71c0251796d72200e70e79a9aab9797",
     "LPLK_Sounds": "6f5d5887f420bd47925c6e387cd1ea89edb0da729559229812654370390719f7",

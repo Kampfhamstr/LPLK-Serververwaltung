@@ -1,4 +1,6 @@
 using LPLK_Maps;
+using SwiftlyS2.Shared.Commands;
+using System.Text.Json;
 
 static class LunacyChecks
 {
@@ -34,13 +36,19 @@ static class LunacyChecks
         vote.Reset();vote.Start(LunacyVote.MapId,[1,2],0);vote.Cast(1,true,1,vote.Serial);vote.Finish(30000,[1,2]);check(vote.Accepted,"Missing answer is abstention");
         int old = vote.Serial;vote.Reset();vote.Start(LunacyVote.MapId,[1],0);check(!vote.Cast(1,true,1,old)&&!vote.Cast(1,true,30000,vote.Serial),"Old and deadline clicks cannot count");
 
-        foreach (bool yes in new[] {true,false})
+        foreach (var (yes, failDelayLookup) in new[] {(true,false),(false,false),(true,true)})
         using (var world = new World(settings with {RtvAtRoundEnd=false}))
         {
             var map = MapPolicy.CaptureMeasurement(new MapEntry{Id=LunacyVote.MapId,Name="Lunacy"},16,16,0,0);
             map=MapPolicy.ApproveLimits(map,map.LimitProposal!.Signature);
             world.Set("maps",new List<MapEntry>{map});world.Set("installed",new HashSet<string>{map.Id});
-            world.Limits["sv_gravity"]=800f;world.Limits["mp_match_restart_delay"]=10f;
+            world.Limits["sv_gravity"]=800f;world.Limits["mp_match_restart_delay"]=10;
+            if (failDelayLookup)
+            {
+                var existing = world.Menu.ServiceOverride!;
+                world.Menu.ServiceOverride=(m,a) => m.Name=="Find" && a?[0] is "mp_match_restart_delay"
+                    ? throw new InvalidOperationException("Injected native ConVar type error") : existing(m,a);
+            }
             world.Set("lunacyRuntimeReady",true);
             var reason=Enum.Parse(typeof(Plugin).GetNestedType("Reason",System.Reflection.BindingFlags.NonPublic)!,"Rtv");
             check((bool)world.Call("BeginVote",reason,null,null)!,"Actual mapvote starts");
@@ -48,13 +56,41 @@ static class LunacyChecks
             var followup=world.Get<LunacyVote>("lunacyVote");
             check(followup.Active&&world.Get<MapEntry?>("pending") is null,"Lunacy result postpones immediate RTV transition");
             check(world.Menu.Labels.Count==2&&world.Menu.Labels.Any(x=>x.Contains("Ja"))&&world.Menu.Labels.Any(x=>x.Contains("Nein")),"Actual menu offers numbered Ja/Nein");
+            check(world.Limits["mp_match_restart_delay"].Equals(failDelayLookup ? 10 : 40), "Integer delay extends to 40 when available without blocking the menu on lookup failure");
             var button=world.Menu.FindExact(yes?"Ja":"Nein");world.Menu.Click(button).GetAwaiter().GetResult();
             check(world.Limits["sv_gravity"].Equals(800f),"Voting never changes current map gravity");
             world.Call("MatchEnded");check(world.Get<MapEntry?>("pending") is null,"Match end waits for follow-up");
             world.Call("TickLunacy",followup.Deadline);
             check(world.Get<bool>("lunacyApplyOnLoad")==yes&&world.Get<MapEntry>("pending").Id==map.Id,"Decision carries to selected transition");
-            check(world.Limits["mp_match_restart_delay"].Equals(10f),"Temporary match delay restored");
+            check(world.Limits["mp_match_restart_delay"].Equals(10),"Temporary integer match delay restored");
             world.Menu.Click(button).GetAwaiter().GetResult();check(followup.Accepted==yes,"Old menu cannot alter completed result");
+        }
+        using (var world = new World(settings))
+        {
+            const string delay = "mp_match_restart_delay";
+            world.Limits[delay]=10;
+            world.Call("HoldLunacyRestartDelay");
+            world.Limits[delay]=22;
+            world.Call("RestoreLunacyRestartDelay");
+            check(world.Limits[delay].Equals(22),"Restoration preserves an intervening administrative change");
+            world.Limits[delay]=45;
+            world.Call("HoldLunacyRestartDelay");world.Call("RestoreLunacyRestartDelay");
+            check(world.Limits[delay].Equals(45),"A longer existing delay remains untouched");
+
+            world.Menu.OnlinePlayers=[];
+            world.Limits["hostport"]=27020;world.Limits[delay]=10;
+            File.WriteAllText(Path.Combine(world.Menu.DataDirectory,"lunacy-test.json"),JsonSerializer.Serialize(new
+            {
+                server="89450e53-b4c5-4511-a4f6-82696809154b",expires=DateTimeOffset.UtcNow.AddMinutes(2)
+            }));
+            string? reply=null;
+            var context=Proxy.Make<ICommandContext>((m,a) => {if(m.Name=="Reply")reply=(string)a![0]!;return Proxy.Empty(m.ReturnType);});
+            world.Call("LunacyProbe",context,"delay");
+            const string marker="LPLK_LUNACY_DELAY ";
+            check(reply?.StartsWith(marker)==true,"Test-only delay step emits dedicated native receipt");
+            using var receipt=JsonDocument.Parse(reply![marker.Length..]);
+            check(receipt.RootElement.GetProperty("verified").GetBoolean()&&receipt.RootElement.GetProperty("held").GetInt32()==40&&
+                world.Limits[delay].Equals(10),"Authorized empty test probe exercises the real hold and restores the baseline");
         }
         using (var world = new World(settings))
         {

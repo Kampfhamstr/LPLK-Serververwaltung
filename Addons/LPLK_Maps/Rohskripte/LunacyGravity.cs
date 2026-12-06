@@ -16,10 +16,13 @@ public sealed record LunacyGravitySaved(int Schema, NominationSession Session, f
 
 public sealed partial class Plugin
 {
+    private const string LunacyRestartDelayConVar = "mp_match_restart_delay";
+    private const int LunacyRestartDelayHold = LunacyVote.Seconds + 10;
     private readonly LunacyVote lunacyVote = new();
     private readonly Dictionary<int, (IPlayer Player, IMenuAPI Menu, ulong Session)> lunacyMenus = [];
     private bool lunacyRoundEnded, lunacyDirectVote, lunacyApplyOnLoad, lunacyRuntimeReady;
-    private float? lunacyOriginalGravity, lunacyOriginalRestartDelay;
+    private float? lunacyOriginalGravity;
+    private int? lunacyOriginalRestartDelay;
     private Dictionary<string,float>? lunacyOriginalMovement;
     private NominationSession? lunacySession;
     private string? lunacyError;
@@ -31,9 +34,7 @@ public sealed partial class Plugin
         var players = Voters();
         if (!lunacyVote.Start(winner.Id, players.Select(p => p.SteamID), Environment.TickCount64)) return false;
         lunacyDirectVote = direct; lunacyRoundEnded = false; lunacyApplyOnLoad = false;
-        // Keep CS2's own match-end timer from overtaking this follow-up vote.
-        if (Core.ConVar.Find<float>("mp_match_restart_delay") is {} delay && delay.Value < LunacyVote.Seconds + 10)
-        { lunacyOriginalRestartDelay = delay.Value; delay.Value = LunacyVote.Seconds + 10; }
+        HoldLunacyRestartDelay();
         Core.PlayerManager.SendLplkChat("[LPLK] Lunacy hat gewonnen! Mit Low Gravity spielen? 30 Sekunden für Ja/Nein; Mehrheit der Stimmen entscheidet. Bei Gleichstand bleibt normale Schwerkraft. Menü: !mapchooser");
         foreach (var player in players) OpenLunacyVote(player);
         Audit("lunacy_vote_started", new { mapId = winner.Id, seconds = LunacyVote.Seconds });
@@ -70,11 +71,50 @@ public sealed partial class Plugin
             Core.MenusAPI.CloseMenuForPlayer(shown.Player, shown.Menu);
     }
     private void CloseLunacyMenus() { foreach (var id in lunacyMenus.Keys.ToArray()) CloseLunacyMenu(id); }
+    private void HoldLunacyRestartDelay()
+    {
+        // Keep CS2's match-end timer from overtaking the follow-up vote.
+        try
+        {
+            if (Core.ConVar.Find<int>(LunacyRestartDelayConVar) is not {} delay)
+            {
+                Core.Logger.LogWarning("Lunacy-Abstimmung läuft ohne verlängerte Matchende-Wartezeit, da {ConVar} nicht verfügbar ist.", LunacyRestartDelayConVar);
+                return;
+            }
+            int original = delay.Value;
+            if (original >= LunacyRestartDelayHold) return;
+            delay.Value = LunacyRestartDelayHold;
+            lunacyOriginalRestartDelay = original;
+            if (delay.Value == LunacyRestartDelayHold) return;
+            lunacyOriginalRestartDelay = null;
+            Core.Logger.LogWarning("Lunacy-Abstimmung läuft weiter, obwohl {ConVar} den Wartewert nicht übernommen hat.", LunacyRestartDelayConVar);
+        }
+        catch (Exception e)
+        {
+            Core.Logger.LogWarning(e, "Die Matchende-Wartezeit für die Lunacy-Abstimmung konnte nicht verlängert werden.");
+        }
+    }
     private void RestoreLunacyRestartDelay()
     {
-        if (lunacyOriginalRestartDelay is {} original && Core.ConVar.Find<float>("mp_match_restart_delay") is {} delay && delay.Value == LunacyVote.Seconds + 10)
-            delay.Value = original;
+        if (lunacyOriginalRestartDelay is not {} original) return;
         lunacyOriginalRestartDelay = null;
+        try
+        {
+            if (Core.ConVar.Find<int>(LunacyRestartDelayConVar) is not {} delay)
+            {
+                Core.Logger.LogWarning("Die ursprüngliche Matchende-Wartezeit für die Lunacy-Abstimmung konnte nicht wiederhergestellt werden.");
+                return;
+            }
+            // An intervening admin or map setting supersedes our temporary value.
+            if (delay.Value != LunacyRestartDelayHold) return;
+            delay.Value = original;
+            if (delay.Value != original)
+                Core.Logger.LogWarning("Die ursprüngliche Matchende-Wartezeit für die Lunacy-Abstimmung konnte nicht wiederhergestellt werden.");
+        }
+        catch (Exception e)
+        {
+            Core.Logger.LogWarning(e, "Die ursprüngliche Matchende-Wartezeit für die Lunacy-Abstimmung konnte nicht wiederhergestellt werden.");
+        }
     }
     private void CancelLunacyVote()
     {
@@ -204,6 +244,23 @@ public sealed partial class Plugin
         var expires=auth.RootElement.GetProperty("expires").GetDateTimeOffset();
         if(auth.RootElement.GetProperty("server").GetString()!="89450e53-b4c5-4511-a4f6-82696809154b" ||
             expires<DateTimeOffset.UtcNow || expires>DateTimeOffset.UtcNow.AddMinutes(15)) throw new InvalidOperationException("Testfreigabe ungültig.");
+        if (step == "delay")
+        {
+            if (Core.ConVar.Find<int>("hostport")?.Value != 27020 || lunacyVote.Active || lunacyApplyOnLoad ||
+                lunacyOriginalGravity is not null || lunacyOriginalRestartDelay is not null)
+                throw new InvalidOperationException("Testbasis ungültig.");
+            var delay = Core.ConVar.Find<int>(LunacyRestartDelayConVar) ?? throw new InvalidOperationException("Matchende-Wartezeit für den Test nicht verfügbar.");
+            int before = delay.Value;
+            int held;
+            try { HoldLunacyRestartDelay(); held = delay.Value; }
+            finally { RestoreLunacyRestartDelay(); }
+            int restored = delay.Value;
+            ctx.Reply("LPLK_LUNACY_DELAY " + JsonSerializer.Serialize(new
+            {
+                before, held, restored, verified = held == Math.Max(before, LunacyRestartDelayHold) && restored == before
+            }));
+            return;
+        }
         if(step=="seed")
         {
             if(Workshop==LunacyVote.MapId || lunacyApplyOnLoad || lunacyOriginalGravity is not null) throw new InvalidOperationException("Testbasis ungültig.");

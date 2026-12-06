@@ -1,5 +1,7 @@
 # LPLK CS2-Plugins
 
+[Maps 0.4.38 – Lunacy-Abstimmung](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/tag/maps-0.4.38-lunacy-restart-delay) · [Prüfstand](docs/LUNACY-ABSTIMMUNG-0.4.38.md)
+
 [Schreibfenster und Workshop-Warteschlange](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/tag/write-windows-2026.12.06) · [Prüfstand](docs/WRITE-WINDOWS.md)
 
 [Begrüßung und Waffenstatistik](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/tag/welcome-0.1.0-statistics-0.2.25) · [Prüfstand](docs/WELCOME-STATISTICS.md)

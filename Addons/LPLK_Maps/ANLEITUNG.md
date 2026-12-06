@@ -1,7 +1,9 @@
-# LPLK_Maps 0.4.36
+# LPLK_Maps 0.4.38
 
-[Plugin](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/maps-0.4.36-workshop-isolation/LPLK_Maps.zip) · [Quellen](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/maps-0.4.36-workshop-isolation/LPLK-Plugins-Source.zip)
+[Plugin](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/maps-0.4.38-lunacy-restart-delay/LPLK_Maps.zip) · [Quellen](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/maps-0.4.38-lunacy-restart-delay/LPLK-Plugins-Source.zip)
 
 [Workshop-Abgleich und Prüfgrenzen](../../docs/WORKSHOP-ABGLEICH.md)
 
 Nur auf Testserver installiert; Produktivübernahme offen. Bestehende Lunacy-Regel: [Flying Scoutsman](../../docs/LUNACY-FLYING-SCOUTSMAN.md).
+
+[Lunacy-Abstimmung und Prüfstand](../../docs/LUNACY-ABSTIMMUNG-0.4.38.md)
