@@ -122,6 +122,17 @@ public static class StatPolicy
   if (ranking.Length == 0)
    return header + "<br>Führend: –<br>Abstand: –";
 
+  if (rank == 1)
+  {
+   if (ranking.Length == 1)
+    return header + "<br>Platz 2: –<br>Vorsprung: –";
+
+   var second = ranking[1];
+   long lead = ownKills - second.Kills;
+   string gap = lead == 0 ? "Gleichstand mit Platz 2" : $"Vorsprung: {lead} Kills";
+   return header + $"<br>Platz 2: {Html(second.Name)} · {second.Kills} Kills<br>{gap}";
+  }
+
   var leader = ranking[0];
   return header + $"<br>Führend: {Html(leader.Name)} · {leader.Kills} Kills<br>Abstand: {leader.Kills - ownKills} Kills";
  }

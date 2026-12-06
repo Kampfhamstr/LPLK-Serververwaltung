@@ -12,10 +12,10 @@ using SwiftlyS2.Shared.Plugins;
 using SwiftlyS2.Shared.SchemaDefinitions;
 
 namespace LPLK_Statistics;
-[PluginMetadata(Id="LPLK_Statistics",Name="LPLK_Statistics",Version="0.2.24",Author="LPLK; references Michael Zauche, K4ryuu",Description="PvP, Bottraining, Waffen-StatTrak und Schadenübersicht",MinimumAPIVersion="1.4.14")]
+[PluginMetadata(Id="LPLK_Statistics",Name="LPLK_Statistics",Version="0.2.25",Author="LPLK; references Michael Zauche, K4ryuu",Description="PvP, Bottraining, Waffen-StatTrak und Schadenübersicht",MinimumAPIVersion="1.4.14")]
 public sealed partial class Plugin(ISwiftlyCore core):BasePlugin(core)
 {
- private const string PluginVersion = "0.2.24";
+ private const string PluginVersion = "0.2.25";
  private ModuleSupport module=null!;private StatisticsSettings settings=new();private StatsData data=new();
  private readonly ShotLedger shots=new();private readonly FireLedger fires=new();
  private readonly Dictionary<string,(bool Held,long At)> inspect=[];

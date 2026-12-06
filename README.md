@@ -1,5 +1,7 @@
 # LPLK CS2-Plugins
 
+[Begrüßung und Waffenstatistik](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/tag/welcome-0.1.0-statistics-0.2.25) · [Prüfstand](docs/WELCOME-STATISTICS.md)
+
 [Weapons 0.2.12: Only Pistols](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/tag/weapons-0.2.12-pistol-vote) · [Verhalten und Prüfstand](docs/PISTOL-VOTE.md)
 
 [Maps 0.4.36: robuster Workshop-Abgleich, nur Testserver](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/tag/maps-0.4.36-workshop-isolation) · [Prüfstand](docs/WORKSHOP-ABGLEICH.md)

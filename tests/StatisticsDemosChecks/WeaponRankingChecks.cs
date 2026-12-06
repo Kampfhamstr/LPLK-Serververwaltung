@@ -15,8 +15,17 @@ public static class WeaponRankingChecks
         check(tiedHud.Contains("Deine Kills: 30 · Rang: 2") && tiedHud.EndsWith("Abstand: 0 Kills"),
             "Tied Inspect counts show a zero gap and retain the existing rank order");
         string leaderHud = StatPolicy.WeaponInspectHtml(data, 76561198000000000UL, "knife");
-        check(leaderHud.Contains("Deine Kills: 30 · Rang: 1") && leaderHud.EndsWith("Abstand: 0 Kills"),
-            "A leader sees their own rank and a zero gap");
+        check(leaderHud.Contains("Deine Kills: 30 · Rang: 1") && leaderHud.EndsWith("Platz 2: Spieler 1 · 30 Kills<br>Gleichstand mit Platz 2"),
+            "First place explicitly shows a tie with second place");
+        string leadingHud = StatPolicy.WeaponInspectHtml(data, 76561198000000001UL, "taser");
+        check(leadingHud.Contains("Deine Kills: 10 · Rang: 1") &&
+            leadingHud.EndsWith("Platz 2: &lt;script&gt;Spieler&lt;/script&gt; · 2 Kills<br>Vorsprung: 8 Kills"),
+            "First place sees the runner-up's escaped name, total and exact lead");
+        var solo = new StatsData();
+        solo.Touch(76561198000000001UL, "Solo").Weapons["ak47"] = 4;
+        string soloHud = StatPolicy.WeaponInspectHtml(solo, 76561198000000001UL, "ak47");
+        check(soloHud.EndsWith("Deine Kills: 4 · Rang: 1<br>Platz 2: –<br>Vorsprung: –"),
+            "First place without a ranked runner-up shows no fabricated lead");
         string newcomerHud = StatPolicy.WeaponInspectHtml(data, 76561198000000008UL, "knife");
         check(newcomerHud.Contains("Deine Kills: 0 · Rang: –") && newcomerHud.EndsWith("Abstand: 30 Kills"),
             "An unranked player sees the full gap without gaining a statistics entry");

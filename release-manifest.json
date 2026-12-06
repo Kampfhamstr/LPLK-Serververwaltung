@@ -1,5 +1,5 @@
 {
-  "tag": "weapons-0.2.12-pistol-vote",
+  "tag": "welcome-0.1.0-statistics-0.2.25",
   "versions": {
     "AddonsManager": "2.0.3-lplk.7",
     "LPLK_Admin": "0.11.14",
@@ -15,7 +15,7 @@
     "LPLK_NadeEffects": "0.1.11",
     "LPLK_Parachute": "0.1.14",
     "LPLK_Sounds": "0.1.18",
-    "LPLK_Statistics": "0.2.24",
+    "LPLK_Statistics": "0.2.25",
     "LPLK_Surf": "0.1.13",
     "LPLK_Teams": "0.2.17",
     "LPLK_ThirdPerson": "0.1.11",
@@ -25,7 +25,8 @@
     "LPLK_Zombie": "0.1.6",
     "SerververwaltungBridge": "1.8.6",
     "LPLK_LambdaSounds": "0.1.0",
-    "LPLK_FacadeSounds": "0.1.1"
+    "LPLK_FacadeSounds": "0.1.1",
+    "LPLK_Welcome": "0.1.0"
   },
   "packages": [
     {
@@ -127,8 +128,8 @@
     {
       "name": "LPLK_Statistics.zip",
       "path": "Addons/LPLK_Statistics/Build/LPLK_Statistics.zip",
-      "sha256": "151b076fe09e047a4e8845ac7f978a781a0b00eac290f8a25b9f0d2f7a6d4537",
-      "bytes": 129872
+      "sha256": "e8927bdddcedcf3f5574b8de45d22ec988cdb4151806a126443b7b978fc578bc",
+      "bytes": 130118
     },
     {
       "name": "LPLK_ThirdPerson.zip",
@@ -177,6 +178,12 @@
       "path": "Addons/LPLK_FacadeSounds/Build/LPLK_FacadeSounds.zip",
       "sha256": "5d4eed49769a20a61d3f274bbab935846e86fcb501eac0745b31705b237ec9d8",
       "bytes": 46233
+    },
+    {
+      "name": "LPLK_Welcome.zip",
+      "path": "Addons/LPLK_Welcome/Build/LPLK_Welcome.zip",
+      "sha256": "6ce1a8fdfefb2e9dd8ae085f14cd7f2db536e700606b074242ce09d85d16168e",
+      "bytes": 50158
     }
   ],
   "compiledSources": {
@@ -490,25 +497,25 @@
       "Addons/LPLK_Statistics/Rohskripte/Aliases.cs": "7dc127ebd907047c325861a3b92b300b6ab41e379c56bce5b8ebfb0af1b7ebc5",
       "Addons/LPLK_Statistics/Rohskripte/Damage.cs": "f635b858848459fa1be70eaf1a8c70b9869e086ea4c9d5572d4ac46cb87c59af",
       "Addons/LPLK_Statistics/Rohskripte/Extended.cs": "b6483a71d2ae3642eb7dbf8dfb2dd5b0667c3bf57dde34fdda26aa77e0558d00",
-      "Addons/LPLK_Statistics/Rohskripte/LPLK_Statistics.csproj": "ad8a6ea6c6071d85bc4d5a9f1bb095f57a235b8844b52ab9b41410ac73762cff",
       "Addons/LPLK_Statistics/Rohskripte/LegacyImport.cs": "36b5d3a50ba815b3e497f5ca9dcb90d68f798a0ce472375904c2260f0a7add0f",
       "Addons/LPLK_Statistics/Rohskripte/Menus.cs": "5d261b2af7b48426812a984fefdb42288a6a6d200e53911013859d36ff97ead8",
-      "Addons/LPLK_Statistics/Rohskripte/Plugin.cs": "cef15c2f3182c5483ceac3741455f18ed5214311d305261c109149f7697a0059",
+      "Addons/LPLK_Statistics/Rohskripte/Plugin.cs": "b55e0d7a829d93279bd17ec3bc7fa9dc2ebb5c1a856c156a403301c439f0830c",
       "Addons/LPLK_Statistics/Rohskripte/RankingExport.cs": "09e9d41ca51501ead75d76f221d53d75bcf685de891f28dcd94fae4585f9adb8",
       "Addons/LPLK_Statistics/Rohskripte/SettingsMenus.cs": "bd23389119d900a8cc60372ec945c8d689f4a21eb354b47b0e2b4859bd93385d",
-      "Addons/LPLK_Statistics/Rohskripte/Statistics.cs": "5784a248a209605de3bf1065f5213a5bd46b1a61540e3a22ef7527f0f1b35e20",
+      "Addons/LPLK_Statistics/Rohskripte/Statistics.cs": "8dc12e5c571fafc1542a18526c2c2db948dc0329dbbf8ac6bf89ea1b35801a6f",
       "Addons/LPLK_Statistics/Rohskripte/StatisticsSave.cs": "b7a75bea3ea3d0619f2ae3d029fd761e4674fc967982abf783f96a6278aa6d5c",
       "Addons/LPLK_Statistics/Rohskripte/WeaponOwnership.cs": "64653248e1efd16cc5c7babf9e26474e83933cff5f9adbaa1346e28d3ed2fe8a",
       "Addons/LPLK_Statistics/Rohskripte/WeaponRankingExport.cs": "835de67e8998f0edc88077d613f3f3d65c39c18a8fac879791654ebcdfbcd8a9",
       "Addons/LPLK_Statistics/Rohskripte/WebExport.cs": "fccdceedc10824d90d54373681754c75f3b1b3566196d5364f933478eafbb535",
-      "Addons/_Gemeinsam/ChatTheme.cs": "b2cbf26e0e63559c7a1535487946535be7c9ffb09322bb2b683afce6f6f71497",
-      "Addons/_Gemeinsam/CompactMenu.cs": "79feb9adf82dc121ede9d851dbef234f8a1c871459c4f002a226b1632a98883e",
-      "Addons/_Gemeinsam/DeferredJson.cs": "f0098d02220b2e6b85349eb2c155c0e2b4be02041274624ebdc3d74dddb0e043",
       "Addons/_Gemeinsam/ModuleSupport.cs": "a08dbd4e09d3f81bc23e761949d092c206d48e13c3fb718542efaa32dd108497",
+      "Addons/_Gemeinsam/CompactMenu.cs": "79feb9adf82dc121ede9d851dbef234f8a1c871459c4f002a226b1632a98883e",
+      "Addons/_Gemeinsam/WeaponCatalog.cs": "53cd26afdfdd96bf3e8cafdb943f505c0e35c6efdc13c1f85c3d916391fa1c53",
+      "Addons/_Gemeinsam/WatchedSettings.cs": "7f73bce8ef899c76dc52624d4c3f00a8885149a83d696a60d27b3d1bb94e60bf",
+      "Addons/_Gemeinsam/ChatTheme.cs": "b2cbf26e0e63559c7a1535487946535be7c9ffb09322bb2b683afce6f6f71497",
+      "Addons/_Gemeinsam/DeferredJson.cs": "f0098d02220b2e6b85349eb2c155c0e2b4be02041274624ebdc3d74dddb0e043",
       "Addons/_Gemeinsam/RoundData.cs": "3d1672d2930dbc49f7991902f14af27ccbb56dc269446e33deec08537304cec2",
       "Addons/_Gemeinsam/RoundFileStore.cs": "61a770a4e31853f4494055fc1ea7643fba4b64026367277f144cfcd04f25b87e",
-      "Addons/_Gemeinsam/WatchedSettings.cs": "7f73bce8ef899c76dc52624d4c3f00a8885149a83d696a60d27b3d1bb94e60bf",
-      "Addons/_Gemeinsam/WeaponCatalog.cs": "53cd26afdfdd96bf3e8cafdb943f505c0e35c6efdc13c1f85c3d916391fa1c53"
+      "Addons/LPLK_Statistics/Rohskripte/LPLK_Statistics.csproj": "364b6cf91bd1e186adf41806bbc78cd220608bea0887e2dbeca02236cba264d9"
     },
     "LPLK_Surf": {
       "Addons/LPLK_Surf/Rohskripte/CommandRegistration.cs": "53f29d57ca4d64e760a66bd615a501cf8582fdae130f583220f72bcf54afbb25",
@@ -667,6 +674,17 @@
       "Addons/_Gemeinsam/DeferredJson.cs": "f0098d02220b2e6b85349eb2c155c0e2b4be02041274624ebdc3d74dddb0e043",
       "Addons/_Gemeinsam/RoundData.cs": "3d1672d2930dbc49f7991902f14af27ccbb56dc269446e33deec08537304cec2",
       "Addons/_Gemeinsam/RoundFileStore.cs": "61a770a4e31853f4494055fc1ea7643fba4b64026367277f144cfcd04f25b87e"
+    },
+    "LPLK_Welcome": {
+      "Addons/LPLK_Welcome/Rohskripte/ConnectionGreetings.cs": "39842b1c9b86487285885aa22870031a1e9090930da5a1999be174698856258d",
+      "Addons/LPLK_Welcome/Rohskripte/FestivalGreetings.cs": "d2084271f93e5458a020f5a771f672654b11528cdcbf3addb3152eeb9411ca07",
+      "Addons/LPLK_Welcome/Rohskripte/Plugin.cs": "9b9a9f144c8c2c13fb532529d908a781092b2add8b8614ef67c3521f07b107a9",
+      "Addons/LPLK_Welcome/Rohskripte/WelcomeMessage.cs": "d0008332be18fbf1803a87319667d028d0bd99683aa2e9b30e7581efb14b4150",
+      "Addons/_Gemeinsam/ChatTheme.cs": "b2cbf26e0e63559c7a1535487946535be7c9ffb09322bb2b683afce6f6f71497",
+      "Addons/_Gemeinsam/DeferredJson.cs": "f0098d02220b2e6b85349eb2c155c0e2b4be02041274624ebdc3d74dddb0e043",
+      "Addons/_Gemeinsam/RoundData.cs": "3d1672d2930dbc49f7991902f14af27ccbb56dc269446e33deec08537304cec2",
+      "Addons/_Gemeinsam/RoundFileStore.cs": "61a770a4e31853f4494055fc1ea7643fba4b64026367277f144cfcd04f25b87e",
+      "Addons/LPLK_Welcome/Rohskripte/LPLK_Welcome.csproj": "8c43e3eff6f0d40f33c55d397936bd436969cb49930b15857b939dcc052745df"
     }
   },
   "sourcePathMappings": {
@@ -685,33 +703,27 @@
     }
   },
   "validation": {
-    "focusedChecks": 53,
-    "spectatorParityPolicyChecked": true,
     "nativeServers": [
+      "89450e53"
+    ],
+    "clientAcceptancePending": true,
+    "welcomeNativeServers": [
+      "89450e53",
+      "153ae3e6",
+      "8528b30f",
+      "3a587f9e",
+      "cc75df67",
+      "f222196f",
+      "ceda276a"
+    ],
+    "statisticsNativeServers": [
       "89450e53",
       "153ae3e6",
       "8528b30f"
     ],
-    "productionPluginDeployment": true,
-    "nativeReloadAndMapCycle": true,
-    "humanVoteTested": false,
-    "inventoryInterceptionTested": false,
-    "clientAcceptancePending": true,
-    "previousSuiteFailures": [
-      {
-        "suite": "WeaponsCombatChecks",
-        "assertion": "Weapon restrictions directly available",
-        "sameFailure": true
-      },
-      {
-        "suite": "WeaponsMaintenanceChecks",
-        "assertion": "Real same-timestamp change restores own definition and cancels stale cycles",
-        "sameFailure": true
-      }
-    ],
-    "buildWarnings": [
-      "NU1902 MySqlConnector 2.4.0, transitive existing reference"
-    ]
+    "welcomeChecks": 45,
+    "calendarDays": 109573,
+    "statisticsChecks": 234
   },
   "shippedProjectHashes": {
     "AddonsManager": "03bcbace93513383826bb09e42a6a5b5b1dcf4b0c53fa0bcd1d53f6db1038575",
@@ -728,7 +740,7 @@
     "LPLK_NadeEffects": "b4ee88dc917b1a4664ce702e66bf08c5fc33e3e201e622bfd9b5915c1c2116cd",
     "LPLK_Parachute": "3bfef9e74abd3386d4c0a4dd16a5ccd9e71c0251796d72200e70e79a9aab9797",
     "LPLK_Sounds": "6f5d5887f420bd47925c6e387cd1ea89edb0da729559229812654370390719f7",
-    "LPLK_Statistics": "ad8a6ea6c6071d85bc4d5a9f1bb095f57a235b8844b52ab9b41410ac73762cff",
+    "LPLK_Statistics": "364b6cf91bd1e186adf41806bbc78cd220608bea0887e2dbeca02236cba264d9",
     "LPLK_Surf": "87d93559799e2cac6de7eee7c0544267f114e3c4bea8a5dcd93e1ab58c389cc9",
     "LPLK_Teams": "b3161c72b3ed35c786b61a6693143e30060e46e1870bd05dd92c46abd8c56957",
     "LPLK_ThirdPerson": "a3b7cd7065b9c23ab908d9507be099c14631b7c2af9d99eae68d3427369d705d",
@@ -738,6 +750,7 @@
     "LPLK_Zombie": "b6b06afccb345bcfe6d4d61070fc92b17e8021f692332ab5a805d3b2929f5c29",
     "SerververwaltungBridge": "fa0d61256d69cdc089ad0332794d3ad6a0c00b088ccc79bec0a65d14530fdbe0",
     "LPLK_LambdaSounds": "fce45e1791e5ba8af4ed78c04cdbcfcf1883cd6ac19dab38e62fc061676c5f3a",
-    "LPLK_FacadeSounds": "fe562c1b9bff6160f4a60c31298f0209babe84466196cc4eecc1c3b3361fd2ad"
+    "LPLK_FacadeSounds": "fe562c1b9bff6160f4a60c31298f0209babe84466196cc4eecc1c3b3361fd2ad",
+    "LPLK_Welcome": "8c43e3eff6f0d40f33c55d397936bd436969cb49930b15857b939dcc052745df"
   }
 }
