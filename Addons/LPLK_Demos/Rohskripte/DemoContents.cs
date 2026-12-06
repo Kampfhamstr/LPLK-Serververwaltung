@@ -2,12 +2,13 @@ namespace LPLK_Demos;
 public sealed record DemoContents(int Packets,int FirstTick,int LastTick,bool Stopped)
 {
  public double Seconds=>Math.Max(0,LastTick-FirstTick)/64.0;
- public static DemoContents Read(Stream stream)
+ public static DemoContents Read(Stream stream,CancellationToken cancellation=default)
  {
   stream.Position=0;Span<byte> header=stackalloc byte[16];stream.ReadExactly(header);
   if(!header[..8].SequenceEqual("PBDEMS2\0"u8))throw new InvalidDataException("Ungültiger Demoheader");
   int count=0,first=int.MaxValue,last=0;bool stopped=false;int commands=0;
   while(stream.Position<stream.Length){
+   cancellation.ThrowIfCancellationRequested();
    if(++commands>10000000)throw new InvalidDataException("Zu viele Demopakete");
    uint command=Varint(stream)&~64u,tick=Varint(stream),length=Varint(stream);
    if(command>18||length>stream.Length-stream.Position)throw new InvalidDataException("Unvollständiges Demopaket");

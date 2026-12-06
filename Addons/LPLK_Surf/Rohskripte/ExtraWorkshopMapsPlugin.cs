@@ -3,6 +3,7 @@ using LPLK_Maps;
 namespace LPLK_Surf;
 public sealed partial class Plugin
 {
+ private readonly WorkshopDownloadAuthority workshopDownloads=new();
  private ExtraWorkshopMapFile? extraMapFile;
  private WorkshopMaintenance? extraMapMaintenance;
  private long nextExtraMapTick,nextExtraMapStatus;
@@ -12,7 +13,7 @@ public sealed partial class Plugin
   extraMapFile=new(Path.Combine(RoundFileStore.GamePath(Core),ExtraWorkshopMapList.RelativePath));extraMapFile.Load();
   extraMapCatalog=extraMapFile.Ids.Select(id=>new MapEntry{Id=id,Name=id}).ToArray();
   string root=ResolveWorkshopPath(_config.MapVote.WorkshopPath);
-  extraMapMaintenance=new(new SteamWorkshopMaintenanceBackend(root,10,0));
+  extraMapMaintenance=new(new SteamWorkshopMaintenanceBackend(root,10,0,workshopDownloads));
  }
  private void TickExtraWorkshopMaps(long now)
  {
@@ -32,7 +33,7 @@ public sealed partial class Plugin
   if(now>=nextExtraMapStatus)
   {
    nextExtraMapStatus=now+10000;
-   DeferredJson.Queue(Path.Combine(RoundFileStore.DataPath(Core),"extra-workshop-status.json"),new{version="0.1.13",updatedAt=DateTimeOffset.UtcNow,input=extraMapFile.Status,state=extraMapMaintenance.State,maps=extraMapMaintenance.Results.ToArray()});
+   DeferredJson.Queue(Path.Combine(RoundFileStore.DataPath(Core),"extra-workshop-status.json"),new{version="0.1.14",updatedAt=DateTimeOffset.UtcNow,input=extraMapFile.Status,state=extraMapMaintenance.State,maps=extraMapMaintenance.Results.ToArray()});
   }
  }
 }

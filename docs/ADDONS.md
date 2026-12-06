@@ -2,24 +2,24 @@
 
 | Plugin | Version | Download |
 |---|---|---|
-| AddonsManager | 2.0.3-lplk.7 | [AddonsManager.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/fleet-2026.11.19-current/AddonsManager.zip) |
+| AddonsManager | 2.0.3-lplk.8 | [AddonsManager.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/write-windows-2026.12.06/AddonsManager.zip) |
 | LPLK_Admin | 0.11.14 (Testserver) | [LPLK_Admin.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/admin-0.11.14-supergod-respawn/LPLK_Admin.zip) |
 | LPLK_AntiCamp | 0.1.13 | [LPLK_AntiCamp.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/menus-2026.11.19/LPLK_AntiCamp.zip) |
 | LPLK_AntiTeamFlash | 0.1.10 | [LPLK_AntiTeamFlash.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/menus-2026.11.19/LPLK_AntiTeamFlash.zip) |
 | LPLK_BombWires | 0.1.14 | [LPLK_BombWires.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/menus-2026.11.19/LPLK_BombWires.zip) |
 | LPLK_ChatGuard | 0.1.12 | [LPLK_ChatGuard.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/menus-2026.11.19/LPLK_ChatGuard.zip) |
 | LPLK_CombatRules | 0.1.11 | [LPLK_CombatRules.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/menus-2026.11.19/LPLK_CombatRules.zip) |
-| LPLK_Demos | 0.2.5 | [LPLK_Demos.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/menus-2026.11.19/LPLK_Demos.zip) |
-| LPLK_Economy | 0.12.17 | [LPLK_Economy.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/menus-2026.11.19/LPLK_Economy.zip) |
+| LPLK_Demos | 0.2.6 | [LPLK_Demos.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/write-windows-2026.12.06/LPLK_Demos.zip) |
+| LPLK_Economy | 0.12.18 | [LPLK_Economy.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/write-windows-2026.12.06/LPLK_Economy.zip) |
 | LPLK_Fluch | 0.1.11 | [LPLK_Fluch.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/menus-2026.11.19/LPLK_Fluch.zip) |
-| LPLK_Maps | 0.4.36 | [LPLK_Maps.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/maps-0.4.36-workshop-isolation/LPLK_Maps.zip) |
+| LPLK_Maps | 0.4.37 | [LPLK_Maps.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/write-windows-2026.12.06/LPLK_Maps.zip) |
 | LPLK_NadeEffects | 0.1.11 | [LPLK_NadeEffects.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/menus-2026.11.19/LPLK_NadeEffects.zip) |
 | LPLK_Parachute | 0.1.14 | [LPLK_Parachute.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/menus-2026.11.19/LPLK_Parachute.zip) |
 | LPLK_Sounds | 0.1.18 (Testserver) | [LPLK_Sounds.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/sounds-0.1.18/LPLK_Sounds.zip) |
 | LPLK_LambdaSounds | 0.1.0 | [LPLK_LambdaSounds.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/lambda-sounds-0.1.0/LPLK_LambdaSounds.zip) |
 | LPLK_FacadeSounds | 0.1.1 | [LPLK_FacadeSounds.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/facade-sounds-0.1.1/LPLK_FacadeSounds.zip) |
 | LPLK_Statistics | 0.2.25 | [LPLK_Statistics.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/welcome-0.1.0-statistics-0.2.25/LPLK_Statistics.zip) |
-| LPLK_Surf | 0.1.13 | [LPLK_Surf.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/fleet-2026.11.19-current/LPLK_Surf.zip) |
+| LPLK_Surf | 0.1.14 | [LPLK_Surf.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/write-windows-2026.12.06/LPLK_Surf.zip) |
 | LPLK_Teams | 0.2.17 | [LPLK_Teams.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/menus-2026.11.19/LPLK_Teams.zip) |
 | LPLK_ThirdPerson | 0.1.11 | [LPLK_ThirdPerson.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/menus-2026.11.19/LPLK_ThirdPerson.zip) |
 | LPLK_Weapons | 0.2.12 | [LPLK_Weapons.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/weapons-0.2.12-pistol-vote/LPLK_Weapons.zip) |

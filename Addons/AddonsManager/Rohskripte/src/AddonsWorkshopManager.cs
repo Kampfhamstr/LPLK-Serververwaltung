@@ -19,6 +19,26 @@ public class AddonsWorkshopManager : IDisposable
     private readonly DownloadTracker downloads = new();
     private readonly DownloadRetries retries = new();
     private readonly Func<long> now;
+    private readonly Func<bool> downloadWindowOpen;
+    private readonly record struct DeferredDownload(bool Important, bool Force);
+    private readonly Dictionary<ulong, DeferredDownload> deferredDownloads = [];
+    private bool? nativeSuspended;
+    private int? deferredReloadGeneration;
+    private string? suspensionError;
+    private long startedDownloads;
+    private long suspensionChanges;
+
+    internal object DownloadGateStatus => new
+    {
+        version = "2.0.3-lplk.8",
+        windowOpen = downloadWindowOpen(),
+        suspended = nativeSuspended,
+        pending = deferredDownloads.Count,
+        inFlight = downloads.Pending.Count(),
+        startedDownloads,
+        suspensionChanges,
+        error = suspensionError
+    };
     private readonly Dictionary<string, string> lastResults = new(StringComparer.Ordinal);
     private readonly HashSet<ulong> slowDownloads = [];
     private bool waitingForSteam;
@@ -31,7 +51,8 @@ public class AddonsWorkshopManager : IDisposable
     public string AddonStatus(string id)
     {
         if (!ulong.TryParse(id, out var number)) return "Ungueltige Workshop-ID";
-        if (downloads.Contains(number)) return "Steam-Pruefung / Download laeuft";
+        if (downloads.Contains(number)) return nativeSuspended == true ? "Steam-Download pausiert" : "Steam-Pruefung / Download laeuft";
+        if (deferredDownloads.ContainsKey(number)) return "Download wartet auf Freezetime, Rundenpause oder leeren Server";
         if (retries.Due(number) is long due)
         {
             string wait = due > now() ? $"in {(due - now() + 999) / 1000} s" : "wartet auf Steam-Verbindung";
@@ -41,15 +62,18 @@ public class AddonsWorkshopManager : IDisposable
         return lastResults.GetValueOrDefault(id, "Noch nicht geprueft");
     }
 
-    public AddonsWorkshopManager(ISwiftlyCore core, AddonsUtilities utils, IOptionsMonitor<AddonsConfig> config)
-        : this(core, utils, config, () => Environment.TickCount64) { }
+    public AddonsWorkshopManager(ISwiftlyCore core, AddonsUtilities utils, IOptionsMonitor<AddonsConfig> config,
+        Func<bool> downloadWindowOpen)
+        : this(core, utils, config, () => Environment.TickCount64, downloadWindowOpen) { }
 
-    internal AddonsWorkshopManager(ISwiftlyCore core, AddonsUtilities utils, IOptionsMonitor<AddonsConfig> config, Func<long> clock)
+    internal AddonsWorkshopManager(ISwiftlyCore core, AddonsUtilities utils, IOptionsMonitor<AddonsConfig> config,
+        Func<long> clock, Func<bool> downloadWindowOpen)
     {
         Core = core;
         Utilities = utils;
         Config = config;
         now = clock;
+        this.downloadWindowOpen = downloadWindowOpen;
         core.Registrator.Register(this);
     }
 
@@ -155,6 +179,51 @@ public class AddonsWorkshopManager : IDisposable
         return true;
     }
 
+    public void DownloadWindowChanged(bool open) => ApplyNativeDownloadGate();
+
+    private void ApplyNativeDownloadGate()
+    {
+        if (disposed || !steamApiAvailable) return;
+        bool suspend = !downloadWindowOpen();
+        if (nativeSuspended == suspend) return;
+        try
+        {
+            SteamGameServerUGC.SuspendDownloads(suspend);
+            nativeSuspended = suspend;
+            suspensionChanges++;
+            suspensionError = null;
+        }
+        catch (InvalidOperationException error)
+        {
+            nativeSuspended = null;
+            if (suspensionError is null)
+                Core.Logger.LogWarning("Steam-Downloadsteuerung derzeit nicht bereit: {Error}.", error.GetType().Name);
+            suspensionError = error.GetType().Name;
+        }
+    }
+
+    internal bool SteamConnected() => !disposed && _downloadItemResult is not null && SteamGameServer.BLoggedOn();
+
+    internal bool CanStartDownload()
+    {
+        ApplyNativeDownloadGate();
+        return nativeSuspended == false && downloadWindowOpen() && SteamConnected();
+    }
+
+    internal bool RequestNativeDownload(ulong id)
+    {
+        if (id == 0 || !CanStartDownload() || !SteamGameServerUGC.DownloadItem(new PublishedFileId_t(id), false))
+            return false;
+        startedDownloads++;
+        return true;
+    }
+
+    private void DeferDownload(ulong id, bool important, bool force)
+    {
+        var previous = deferredDownloads.GetValueOrDefault(id);
+        deferredDownloads[id] = new(important || previous.Important, force || previous.Force);
+    }
+
     public void PrintDownloadProgress()
     {
         if (disposed) return;
@@ -164,17 +233,34 @@ public class AddonsWorkshopManager : IDisposable
             InitializeSteamCallbacks();
             if (_downloadItemResult is null) return;
         }
-        if (!SteamGameServer.BLoggedOn()) return;
+        if (!SteamGameServer.BLoggedOn())
+        {
+            nativeSuspended = null;
+            return;
+        }
         if (waitingForSteam)
         {
             waitingForSteam = false;
             if (newlyConnected) RefreshAddons(true);
             CheckForMapUpdates();
         }
+        if (!CanStartDownload()) return;
+        foreach (var (id, request) in deferredDownloads.ToArray())
+        {
+            if (!CanStartDownload()) return;
+            deferredDownloads.Remove(id);
+            DownloadAddonInternal(id.ToString(), request.Important, request.Force, false);
+        }
+        if (deferredReloadGeneration is int generation)
+        {
+            deferredReloadGeneration = null;
+            if (generation == mapGeneration) ReloadMap();
+        }
         foreach (ulong id in retries.Ready(now()))
         {
             if (!ConfiguredAddons.Contains(id.ToString(), StringComparer.Ordinal)) { retries.Reset(id); continue; }
             if (downloads.Contains(id)) continue;
+            if (!CanStartDownload()) return;
             retries.Take(id);
             Core.Logger.LogInformation("Addon {AddonName}: automatische Download-Wiederholung {Attempt}/3.", id, retries.Attempts(id));
             // Delayed retries must not cause a surprise map reload, even if the
@@ -212,6 +298,11 @@ public class AddonsWorkshopManager : IDisposable
 
         if (!isRetry) retries.Reset(result);
         InitializeSteamCallbacks();
+        if (!downloadWindowOpen())
+        {
+            DeferDownload(result, bImportant, bForce);
+            return false;
+        }
         if (_downloadItemResult is null || !SteamGameServer.BLoggedOn())
         {
             lastResults[pszAddon] = "Steam noch nicht bereit";
@@ -239,8 +330,13 @@ public class AddonsWorkshopManager : IDisposable
             return false;
         }
 
+        if (!CanStartDownload())
+        {
+            DeferDownload(result, bImportant, bForce);
+            return false;
+        }
         var before = ReadInstalledRevision(iAddon);
-        if (!SteamGameServerUGC.DownloadItem(iAddon, false))
+        if (!RequestNativeDownload(result))
         {
             lastResults[pszAddon] = "Steam konnte den Download nicht starten";
             ScheduleRetry(result);
@@ -310,6 +406,8 @@ public class AddonsWorkshopManager : IDisposable
     public void InitializeSteamCallbacks(bool apiAvailable = false)
     {
         steamApiAvailable |= apiAvailable;
+        if (apiAvailable) nativeSuspended = null;
+        ApplyNativeDownloadGate();
         if (!disposed && steamApiAvailable && _downloadItemResult is null && SteamGameServer.BLoggedOn())
             _downloadItemResult = Callback<DownloadItemResult_t>.Create(OnAddonDownloaded);
     }
@@ -392,7 +490,8 @@ public class AddonsWorkshopManager : IDisposable
         if (completion?.ReloadMap == true)
         {
             Core.Logger.LogInformation("All important addons have been downloaded, reloading map {mapName}.", Core.Engine.GlobalVars.MapName.Value);
-            ReloadMap();
+            if (downloadWindowOpen()) ReloadMap();
+            else deferredReloadGeneration = mapGeneration;
         }
     }
 

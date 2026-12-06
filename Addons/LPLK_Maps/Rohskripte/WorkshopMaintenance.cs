@@ -8,17 +8,17 @@ public sealed record WorkshopCheck(string Id,string Name,string State="pending",
 public interface IWorkshopMaintenanceBackend:IDisposable
 {
  bool Connected {get;}
+ bool CanStartDownload {get;}
  Task<WorkshopItem> Fetch(string id,CancellationToken token);
  WorkshopLocalState Read(string id);
  (ulong Done,ulong Total) Progress(string id);
  bool Download(string id,Action<string,bool,string> done);
- void Suspend(bool paused);
  Task<WorkshopFileCheck> Validate(string id,WorkshopLocalState local,CancellationToken token);
  Task<bool> Reserve(long bytes,CancellationToken token);
 }
 
 // One serialized maintenance job. Network and file work return immutable results;
-// Steam controls are called only while idle, apart from the one pause on join.
+// Maintenance prepares packages only while idle. AddonsManager controls native transfers.
 // A result never requests a map change: the caller owns the current selection.
 public sealed class WorkshopMaintenance(IWorkshopMaintenanceBackend backend):IDisposable
 {
@@ -31,7 +31,7 @@ public sealed class WorkshopMaintenance(IWorkshopMaintenanceBackend backend):IDi
  }
  private readonly Dictionary<string,WorkshopCheck> results=[];
  private readonly ConcurrentQueue<(string Id,bool Ok,string Error)> completed=[];
- private Job? job;private bool suspended,disposed;private long lastTick;
+ private Job? job;private bool disposed;private long lastTick;
  public string State {get;private set;}="waiting";
  public string ActiveId=>job?.Id??"";
  public long Revision {get;private set;}
@@ -50,11 +50,9 @@ public sealed class WorkshopMaintenance(IWorkshopMaintenanceBackend backend):IDi
   {
    State=humans?"paused_players":!enabled?"disabled":"paused_manual";
    job?.Cancellation.Cancel();
-   if(job?.Requested==true&&!suspended&&!externallyBusy){backend.Suspend(true);suspended=true;}
    return;
   }
-  if(suspended){backend.Suspend(false);suspended=false;}
-  if(!backend.Connected){State="waiting_steam";return;}
+   if(!backend.Connected){State="waiting_steam";return;}
   while(completed.TryDequeue(out var c))if(job is {} active&&active.Id==c.Id&&active.Requested){active.Confirmed=c.Ok;active.Failure=c.Ok?null:"Steam: "+c.Error;}
   if(job is {} obsolete&&(!valid.ContainsKey(obsolete.Id)||obsolete.Id==current))
   {obsolete.Cancellation.Cancel();obsolete.Cancellation.Dispose();job=null;}
@@ -92,6 +90,7 @@ public sealed class WorkshopMaintenance(IWorkshopMaintenanceBackend backend):IDi
     j.Reserve??=backend.Reserve(Math.Max(item.Bytes,512L*1024*1024),j.Cancellation.Token);
     if(!j.Reserve.IsCompleted)return;
     if(!j.Reserve.GetAwaiter().GetResult())throw new IOException("Freie Speicherreserve reicht nicht");
+    if(!backend.CanStartDownload){j.Elapsed-=delta;State="waiting_download_window";return;}
     j.Requested=true;j.Updated=true;
     if(!backend.Download(j.Id,(id,ok,error)=>completed.Enqueue((id,ok,error))))throw new IOException("Steam hat den Download nicht angenommen");
     Put(results[j.Id] with{State="downloading"});State="downloading";return;
@@ -105,5 +104,5 @@ public sealed class WorkshopMaintenance(IWorkshopMaintenanceBackend backend):IDi
   catch(OperationCanceledException){j.Cancellation.Cancel();State="paused_players";}
   catch(Exception e){Put(results[j.Id] with{State="failed",CheckedAt=utc,Error=e is IOException or InvalidDataException?e.Message:e.GetType().Name});j.Cancellation.Dispose();job=null;State="failed";}
  }
- public void Dispose(){disposed=true;job?.Cancellation.Cancel();if(suspended)backend.Suspend(false);backend.Dispose();job?.Cancellation.Dispose();}
+ public void Dispose(){disposed=true;job?.Cancellation.Cancel();backend.Dispose();job?.Cancellation.Dispose();}
 }

@@ -1,11 +1,62 @@
+using SwiftlyS2.Shared;
 using SwiftlyS2.Shared.SteamAPI;
 
 namespace LPLK_Maps;
 
-internal sealed class SteamWorkshopMaintenanceBackend(string root,int minimumFreeGiB,int maxGiB):IWorkshopMaintenanceBackend
+// Both map plugins share the backend. AddonsManager alone controls Steam's
+// process-wide suspension; callers look it up afresh across plugin reloads.
+internal sealed class WorkshopDownloadAuthority
+{
+ private const string InterfaceName="LPLK.Steam.Downloads.v1";
+ private IInterfaceManager? interfaces;
+ private string pendingMap="";
+ private long nextMapRequest;
+
+ internal void Bind(IInterfaceManager manager)=>interfaces=manager;
+ internal bool Connected=>ReadFlag("connected");
+ internal bool CanStart=>ReadFlag("canStart");
+
+ private bool ReadFlag(string name)=>GetOperation(name) is Func<bool> read&&read();
+
+ private Delegate? GetOperation(string name)
+ {
+  if(interfaces?.TryGetSharedInterface<IReadOnlyDictionary<string,Delegate>>(InterfaceName,out var api)==true&&
+     api.TryGetValue(name,out var operation))return operation;
+  return null;
+ }
+
+ internal bool Request(string id)=>MapPolicy.WorkshopId(id)==id&&GetOperation("request") is Func<ulong,bool> request&&request(ulong.Parse(id));
+
+ internal bool PrepareMap(string id,long now,bool localReady)
+ {
+  if(MapPolicy.WorkshopId(id)!=id)return false;
+  if(!Connected)return localReady;
+  var file=new PublishedFileId_t(ulong.Parse(id));
+  var state=(EItemState)SteamGameServerUGC.GetItemState(file);
+  if((state&(EItemState.k_EItemStateDownloading|EItemState.k_EItemStateDownloadPending))!=0)return false;
+  if(!localReady&&state.HasFlag(EItemState.k_EItemStateLegacyItem))return false;
+
+  if(!state.HasFlag(EItemState.k_EItemStateNeedsUpdate)&&
+     (localReady||state.HasFlag(EItemState.k_EItemStateInstalled)&&
+      SteamGameServerUGC.GetItemInstallInfo(file,out ulong bytes,out _,4096,out _)&&bytes>0))
+   return true;
+
+  if(pendingMap!=id){pendingMap=id;nextMapRequest=0;}
+  if(now>=nextMapRequest&&CanStart)
+  {
+   nextMapRequest=now+30_000;
+   Request(id);
+  }
+  return false;
+ }
+}
+
+internal sealed class SteamWorkshopMaintenanceBackend(string root,int minimumFreeGiB,int maxGiB,
+ WorkshopDownloadAuthority downloads):IWorkshopMaintenanceBackend
 {
  private Callback<DownloadItemResult_t>? callback;private Action<string,bool,string>? completed;
- public bool Connected=>SteamGameServer.BLoggedOn();
+ public bool Connected=>downloads.Connected;
+ public bool CanStartDownload=>downloads.CanStart;
  public async Task<WorkshopItem> Fetch(string id,CancellationToken token)=>(await WorkshopDetails.Fetch([id],token).ConfigureAwait(false)).Single();
  public WorkshopLocalState Read(string id)
  {
@@ -19,9 +70,8 @@ internal sealed class SteamWorkshopMaintenanceBackend(string root,int minimumFre
  public bool Download(string id,Action<string,bool,string> done)
  {
   completed=done;callback??=Callback<DownloadItemResult_t>.Create(r=>{if(r.m_unAppID.m_AppId==730)completed?.Invoke(r.m_nPublishedFileId.m_PublishedFileId.ToString(),r.m_eResult==EResult.k_EResultOK,r.m_eResult.ToString());});
-  return SteamGameServerUGC.DownloadItem(new PublishedFileId_t(ulong.Parse(id)),false);
+  return downloads.Request(id);
  }
- public void Suspend(bool paused)=>SteamGameServerUGC.SuspendDownloads(paused);
  public Task<bool> Reserve(long bytes,CancellationToken token)=>Task.Run(()=>
  {
   token.ThrowIfCancellationRequested();var drive=new DriveInfo(Path.GetPathRoot(root)!);

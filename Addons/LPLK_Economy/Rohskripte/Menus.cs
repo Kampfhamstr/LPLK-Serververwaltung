@@ -1,4 +1,5 @@
 using LPLK.Common;
+using System.Text.Json;
 using SwiftlyS2.Shared.Commands;
 using SwiftlyS2.Shared.Players;
 
@@ -138,6 +139,13 @@ public sealed partial class Plugin
     public void Administration(ICommandContext ctx)
     {
         if(ctx.Sender is {} p){Guard(p,()=>OpenAdmin(p));return;}
+        if(ctx.Args is ["writecheck"])
+        {
+            ctx.Reply("LPLK_BANK_WRITE "+JsonSerializer.Serialize(new{version=Version,phase=roundWriteWindow?.Phase.ToString(),policy=bank?.PersistencePolicy,
+                memoryRevision=bank?.MemoryRevision,savedRevision=bank?.PersistedRevision,backupSteps=bank?.PersistenceSteps,
+                running=bank?.PersistenceRunning,error=bank?.PersistenceError}));
+            return;
+        }
         if(ctx.Args.Length==1&&ctx.Args[0]=="probe"){Probe(ctx);return;}
         if(ctx.Args.Length==1&&ctx.Args[0]=="betprobe"){BettingProbe(ctx);return;}
         if(ctx.Args.Length==1&&ctx.Args[0]=="robprobe"){RobberyProbe(ctx);return;}
@@ -145,7 +153,7 @@ public sealed partial class Plugin
         if(ctx.Args.Length==1&&ctx.Args[0]=="killprobe"){KillRewardProbe(ctx);return;}if(ctx.Args.Length==1&&ctx.Args[0]=="bountyprobe"){BountyProbe(ctx);return;}
         if(ctx.Args.Length==1&&ctx.Args[0]=="bonusprobe"){BonusProbe(ctx);return;}
         if(ctx.Args.Length==1&&ctx.Args[0]=="lottoprobe"){LotteryProbe(ctx);return;}
-        WriteStatus();ctx.ReplyLplk($"LPLK_Economy 0.12.12: healthy={failure is null}; effective={Active}; profile={settings.Profile}; period={bank?.Period}; accounts={bank?.AccountCount}; transactions={bank?.TransactionCount}; pending={bank?.PendingCount}; reset={settings.ResetMode}; errors={errors}; reloadError={reloadError??"none"}; resetDelay={resetDelay??"none"}");
+        WriteStatus();ctx.ReplyLplk($"LPLK_Economy {Version}: healthy={failure is null}; effective={Active}; profile={settings.Profile}; period={bank?.Period}; accounts={bank?.AccountCount}; transactions={bank?.TransactionCount}; pending={bank?.PendingCount}; reset={settings.ResetMode}; errors={errors}; reloadError={reloadError??"none"}; resetDelay={resetDelay??"none"}");
     }
 
     private void OpenAdmin(IPlayer p)=>AdminHome(p,null);

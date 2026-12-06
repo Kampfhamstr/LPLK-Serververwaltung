@@ -45,11 +45,11 @@ public sealed partial class Plugin
  }
  private void OnRoundEnd(EventRoundEnd e)
  {
-  lastRoundEnd=Environment.TickCount64;roundOpen=false;EndRoundIndex(e.Winner);
+  roundOpen=false;EndRoundIndex(e.Winner);
   if(!MapRecording)Stop(false);
   // Copy small bounded structures on the game thread, serialize/write on worker.
   var ended=recording;var closed=ended?.Rounds.LastOrDefault();var baseline=roundBaseline.ToDictionary(x=>x.Key,x=>x.Value.Copy());
-  Core.Scheduler.DelayBySeconds(1,()=>{if(module.Active){CapturePlayers();if(ReferenceEquals(recording,ended)&&ended is not null&&closed is not null){closed.Players=ended.Players.Select(p=>{var v=p.Copy();if(baseline.TryGetValue(p.SteamId,out var before)){v.Points-=before.Points;v.Kills-=before.Kills;v.Assists-=before.Assists;v.Deaths-=before.Deaths;}return v;}).ToList();archive.Save();}archive.FlushBuffered();}});
+  Core.Scheduler.DelayBySeconds(1,()=>{if(module.Active){CapturePlayers();if(ReferenceEquals(recording,ended)&&ended is not null&&closed is not null){closed.Players=ended.Players.Select(p=>{var v=p.Copy();if(baseline.TryGetValue(p.SteamId,out var before)){v.Points-=before.Points;v.Kills-=before.Kills;v.Assists-=before.Assists;v.Deaths-=before.Deaths;}return v;}).ToList();archive.Save();}FlushArchiveIfOpen(Environment.TickCount64);}});
  }
  private string StartBotTest(long requestedAt)
  {
@@ -75,9 +75,12 @@ public sealed partial class Plugin
  private void TestAndIndexTick(long now)
  {
   if(BotTest&&(now>=botTestUntil||Core.PlayerManager.GetAllPlayers().Any(p=>p.IsValid&&!p.IsFakeClient))){Stop(false);RestoreBotTest();}
-  // Empty servers have no natural round boundary. An ended test/record can still
-  // publish after its >=1s delay. Active matches publish only at round end.
-  if(!humansPlaying&&recording is null&&now>=nextIndexFlush){nextIndexFlush=now+5000;archive.FlushBuffered();}
+  FlushArchiveIfOpen(now);
+ }
+ private void FlushArchiveIfOpen(long now)
+ {
+  if(now<nextIndexFlush||writeWindow?.IsOpen!=true)return;
+  nextIndexFlush=now+1000;archive.FlushBuffered();
  }
  private DemoActor? Actor(IPlayer? p)=>p is {IsValid:true}?new(PlayerKey(p),p.Name,p.IsFakeClient,p.Controller.TeamNum):null;
  private string PlayerKey(IPlayer p)=>p.IsFakeClient?$"bot:{p.PlayerID}:{p.SessionId}":p.SteamID.ToString(System.Globalization.CultureInfo.InvariantCulture);

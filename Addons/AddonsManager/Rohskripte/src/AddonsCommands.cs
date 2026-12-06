@@ -1,3 +1,4 @@
+using System.Text.Json;
 using AddonsManager.Config;
 using AddonsManager.SteamWorkshop;
 using AddonsManager.Utils;
@@ -55,5 +56,7 @@ public partial class AddonsCommands
         context.ReplyLplk($"[AddonsManager] Pruefung bei jedem Mapstart: {WorkshopManager.MapChecksEnabled}; letzte Pruefung: {WorkshopManager.LastMapCheck}.");
         foreach (string id in WorkshopManager.ConfiguredAddons)
             context.ReplyLplk($"[AddonsManager] {id}: {WorkshopManager.AddonStatus(id)}");
+        if (!context.IsSentByPlayer && context.Sender is null)
+            context.Reply("LPLK_STEAM_DOWNLOAD_GATE " + JsonSerializer.Serialize(WorkshopManager.DownloadGateStatus));
     }
 }

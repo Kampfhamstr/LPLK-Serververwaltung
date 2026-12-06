@@ -42,8 +42,10 @@ public sealed partial class Plugin
             // Separate read-only connection: no shared connection/lock or engine
             // access on the worker. Both database reads and serialization stay
             // outside the last-kill/round-end game callback.
+            var window=bankWriteWindow;
             webExportTask=Task.Run(async()=>{
                 await persisted.ConfigureAwait(false);
+                if(window is not null)await window.WaitAsync().ConfigureAwait(false);
                 var timer=System.Diagnostics.Stopwatch.StartNew();var at=DateTimeOffset.UtcNow;
                 foreach(var item in read(at))exportWriter.Queue(Path.Combine(directory,item.Key),item.Value);
                 exportWriter.Drain();if(exportWriter.Error is not null)throw new IOException("Round export incomplete");

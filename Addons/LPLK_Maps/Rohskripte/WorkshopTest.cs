@@ -22,7 +22,8 @@ public sealed partial class Plugin
     private sealed class TestDownload(string id,IPlayer? owner)
     {
         public readonly string Id=id;
-        public readonly long Started=Environment.TickCount64;
+        public long LastPoll,ActiveDownloadMilliseconds;
+        public bool Prepared,Requested,WindowWasOpen;
         public string Name=id,Status="Workshop wird geprüft";
         public bool Confirmed,Ready,Failed;
         public ulong Done,Total;
@@ -34,7 +35,7 @@ public sealed partial class Plugin
     }
     private TestDownload? testDownload;
     private CancellationTokenSource? testDownloadCancellation;
-    private IWorkshopTestBackend workshopBackend=new SteamWorkshopTestBackend();
+    private IWorkshopTestBackend workshopBackend=null!;
     private long nextDownloadPoll;
 
     private IPlayer? TestDownloadOwner(TestDownload job)
@@ -111,13 +112,8 @@ public sealed partial class Plugin
                     if(!EnoughDisk(map))throw new InvalidDataException(poolMessage);
                     var next=maps.Where(m=>m.Id!=id).Append(map).ToList();SaveCatalog(next);
                     job.Name=item.Name;
-                    var state=workshopBackend.Read(id);
-                    if(state.Installed&&!state.Updating&&!state.Downloading){job.Confirmed=true;Scan();}
-                    else
-                    {
-                        if(!workshopBackend.Download(id,(downloadId,success,outcome)=>WorkshopTestDownloaded(job,downloadId,success,outcome)))throw new InvalidDataException("Steam hat den Download nicht angenommen.");
-                    }
-                    job.Status="Download läuft";PollWorkshopTest(Environment.TickCount64,true);
+                    job.Prepared=true;
+                    PollWorkshopTest(Environment.TickCount64,true);
                 }
                 catch(Exception e){job.Status=e.Message;job.Failed=true;WriteTestDownload();}
             });
@@ -134,13 +130,32 @@ public sealed partial class Plugin
     }
     private void PollWorkshopTest(long now,bool force=false)
     {
-        if(testDownload is not {} job||job.Failed||job.Ready||!force&&now<nextDownloadPoll||job.Status=="Workshop wird geprüft")return;
+        if(testDownload is not {Prepared:true} job||job.Failed||job.Ready||!force&&now<nextDownloadPoll)return;
         nextDownloadPoll=now+2000;
         try
         {
-            if(now-job.Started>30*60_000){job.Failed=true;job.Status="Download nach 30 Minuten nicht bestätigt. Status prüfen und erneut versuchen.";WriteTestDownload();return;}
+            bool canStart=workshopBackend.CanStartDownload;
+            if(canStart&&job.WindowWasOpen&&job.Requested&&!job.Confirmed)
+                job.ActiveDownloadMilliseconds+=Math.Clamp(now-job.LastPoll,0,2000);
+            job.WindowWasOpen=canStart;job.LastPoll=now;
+            if(job.ActiveDownloadMilliseconds>30*60_000){job.Failed=true;job.Status="Download nach 30 Minuten nicht bestätigt. Status prüfen und erneut versuchen.";WriteTestDownload();return;}
             if(!workshopBackend.Connected){job.Status="Warte auf Steam-Verbindung";WriteTestDownload();return;}
             var state=workshopBackend.Read(job.Id);job.Done=state.Done;job.Total=state.Total;
+            if(!job.Requested&&!job.Confirmed)
+            {
+                if(job.Slot>=0&&(TestDownloadOwner(job) is not {} actor||!module.CanAdmin(actor)))
+                    throw new InvalidDataException("Download abgebrochen: Verbindung oder Berechtigung geändert.");
+                if(settings.ExcludedWorkshopIds.Contains(job.Id)||maps.Any(m=>m.Id==job.Id&&m.Removed))
+                    throw new InvalidDataException("Dieses Workshop-Item ist inzwischen gesperrt.");
+                if(state.Installed&&!state.Updating&&!state.Downloading)job.Confirmed=true;
+                else if(canStart)
+                {
+                    if(!workshopBackend.Download(job.Id,(id,success,outcome)=>WorkshopTestDownloaded(job,id,success,outcome)))
+                        throw new InvalidDataException("Steam hat den Download nicht angenommen.");
+                    job.Requested=true;
+                }
+            }
+            if(!job.Confirmed&&!canStart){job.Status="Download wartet auf Freezetime, Rundenpause oder leeren Server";WriteTestDownload();return;}
             if(job.Confirmed&&state.Installed&&!state.Updating&&!state.Downloading)Scan();
             job.Ready=WorkshopTestPolicy.Complete(state,job.Confirmed,TestMapFileReady(job.Id));
             job.Status=job.Ready?"Heruntergeladen · startbereit":state.Total>0?$"Download: {Math.Min(100,100m*state.Done/state.Total):0}%":"Download läuft · Bestätigung ausstehend";
@@ -194,5 +209,5 @@ public sealed partial class Plugin
             }
         }
     }
-    private void StopWorkshopTest(){testDownloadCancellation?.Cancel();testDownloadCancellation?.Dispose();testDownloadCancellation=null;workshopBackend.Dispose();testDownload=null;}
+    private void StopWorkshopTest(){testDownloadCancellation?.Cancel();testDownloadCancellation?.Dispose();testDownloadCancellation=null;workshopBackend?.Dispose();testDownload=null;}
 }

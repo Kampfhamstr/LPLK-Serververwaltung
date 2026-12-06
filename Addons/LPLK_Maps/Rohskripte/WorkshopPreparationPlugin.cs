@@ -6,6 +6,7 @@ namespace LPLK_Maps;
 public sealed record AutomaticMapAttempt(string Id,bool Pending,DateTimeOffset At,string Outcome);
 public sealed partial class Plugin
 {
+ private readonly WorkshopDownloadAuthority workshopDownloads=new();
  private WorkshopMaintenance? maintenance;
  private long maintenancePublishedRevision=-1,nextMaintenanceStatus;
  private string maintenancePublishedState="";
@@ -17,7 +18,7 @@ public sealed partial class Plugin
  private string AutomaticJournalPath=>Path.Combine(RoundFileStore.DataPath(Core),"automatic-map-attempt.json");
  private void LoadWorkshopMaintenance(bool hotReload)
  {
-  maintenance=new(new SteamWorkshopMaintenanceBackend(WorkshopRoot,settings.MinimumFreeDiskGiB,settings.MaxWorkshopGiB));
+  maintenance=new(new SteamWorkshopMaintenanceBackend(WorkshopRoot,settings.MinimumFreeDiskGiB,settings.MaxWorkshopGiB,workshopDownloads));
   automaticBlocked.UnionWith(settings.AutomaticMapExcludedIds);
   if(RamFile.Exists(AutomaticJournalPath))
   {

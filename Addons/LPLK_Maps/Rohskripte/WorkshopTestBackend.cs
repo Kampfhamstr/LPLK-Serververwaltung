@@ -7,16 +7,18 @@ namespace LPLK_Maps;
 public interface IWorkshopTestBackend : IDisposable
 {
     bool Connected { get; }
+    bool CanStartDownload { get; }
     Task<WorkshopItem> Fetch(string id,CancellationToken cancellation);
     WorkshopTransfer Read(string id);
     bool Download(string id,Action<string,bool,string> completed);
 }
 
-internal sealed class SteamWorkshopTestBackend : IWorkshopTestBackend
+internal sealed class SteamWorkshopTestBackend(WorkshopDownloadAuthority downloads) : IWorkshopTestBackend
 {
     private Callback<DownloadItemResult_t>? callback;
     private Action<string,bool,string>? completed;
-    public bool Connected=>SteamGameServer.BLoggedOn();
+    public bool Connected=>downloads.Connected;
+    public bool CanStartDownload=>downloads.CanStart;
     public async Task<WorkshopItem> Fetch(string id,CancellationToken cancellation)=>(await WorkshopDetails.Fetch([id],cancellation)).Single();
     public WorkshopTransfer Read(string id)
     {
@@ -31,7 +33,7 @@ internal sealed class SteamWorkshopTestBackend : IWorkshopTestBackend
         callback??=Callback<DownloadItemResult_t>.Create(result=>completed?.Invoke(result.m_nPublishedFileId.m_PublishedFileId.ToString(),result.m_eResult==EResult.k_EResultOK,result.m_eResult.ToString()));
         // Calling DownloadItem for an existing transfer also ensures Steam sends
         // our completion callback; it does not authorize a map change.
-        return SteamGameServerUGC.DownloadItem(new PublishedFileId_t(ulong.Parse(id)),false);
+        return downloads.Request(id);
     }
     public void Dispose(){callback?.Dispose();callback=null;completed=null;}
 }

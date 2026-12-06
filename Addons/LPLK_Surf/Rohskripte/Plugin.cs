@@ -26,7 +26,7 @@ using SwiftlyS2.Shared.SchemaDefinitions;
 
 namespace LPLK_Surf;
 
-[PluginMetadata(Id = "LPLK_Surf", Version = "0.1.13", Name = "LPLK_Surf", Author = "Michael Zauche / OpenAI", Description = "Surf/KZ timer with courses, practice, records, replays and categorized map voting for SwiftlyS2")]
+[PluginMetadata(Id = "LPLK_Surf", Version = "0.1.14", Name = "LPLK_Surf", Author = "Michael Zauche / OpenAI", Description = "Surf/KZ timer with courses, practice, records, replays and categorized map voting for SwiftlyS2")]
 public sealed partial class Plugin(ISwiftlyCore core) : BasePlugin(core)
 {
     private const string ConfigFile = "config.jsonc";
@@ -117,7 +117,7 @@ public sealed partial class Plugin(ISwiftlyCore core) : BasePlugin(core)
         if(_config.Enabled){RegisterCommands(); RegisterTriggerHooks(); RegisterGameHooks();
         Next(() => { _map = CurrentMap(); LoadZones(); ScanWorkshopMaps(); _currentWorkshopId=CurrentWorkshopId(); ApplyServerSettings(); ApplyTransparentPlayers(); ScanNativeMapTriggers(); });}
         WriteStatus();
-        Core.Logger.LogInformation("[LPLK_Surf] v0.1.8 geladen. Map={Map}, Zonen={Zones}, Workshopmaps={Maps}, HotReload={HotReload}", _map, _zones.Stages.Count + (_zones.Start is null ? 0 : 1) + (_zones.End is null ? 0 : 1), _workshopMaps.Count, hotReload);
+        Core.Logger.LogInformation("[LPLK_Surf] v0.1.14 geladen. Map={Map}, Zonen={Zones}, Workshopmaps={Maps}, HotReload={HotReload}", _map, _zones.Stages.Count + (_zones.Start is null ? 0 : 1) + (_zones.End is null ? 0 : 1), _workshopMaps.Count, hotReload);
     }
 
     public override void Unload()
@@ -1086,6 +1086,12 @@ public sealed partial class Plugin(ISwiftlyCore core) : BasePlugin(core)
             if(!ulong.TryParse(map.Id,NumberStyles.None,CultureInfo.InvariantCulture,out _))
             {
                 Core.Logger.LogError("[LPLK_Surf] Ungültige Workshop-ID: {Id}",map.Id);_mapChangeScheduled=false;return;
+            }
+            bool localReady=_config.MapVote.RequireVpkFile&&_workshopMaps.Any(m=>m.Id==map.Id);
+            if(!workshopDownloads.PrepareMap(map.Id,Environment.TickCount64,localReady))
+            {
+                Later(2,()=>IssueWorkshopMapChange(map));
+                return;
             }
             _mapChangeAttempt++;_pendingWorkshopId=map.Id;
             if(_config.MapVote.SetNextLevelBeforeWorkshopChange&&IsSafeMapToken(map.SourceFolder))

@@ -13,9 +13,10 @@ using SwiftlyS2.Shared.Plugins;
 
 namespace LPLK_Economy;
 
-[PluginMetadata(Id="LPLK_Economy",Name="LPLK_Economy",Version="0.12.17",Author="LPLK; BetBank reference Michael Zauche",Description="Gemeinsame Kontoführung, Bank und nachvollziehbare Buchungen",MinimumAPIVersion="1.4.14")]
+[PluginMetadata(Id="LPLK_Economy",Name="LPLK_Economy",Version=Plugin.Version,Author="LPLK; BetBank reference Michael Zauche",Description="Gemeinsame Kontoführung, Bank und nachvollziehbare Buchungen",MinimumAPIVersion="1.4.14")]
 public sealed partial class Plugin(ISwiftlyCore core):BasePlugin(core)
 {
+    private const string Version="0.12.18";
     private ModuleSupport module=null!;
     private EconomySettings settings=new();
     private Ledger? bank;
@@ -29,6 +30,8 @@ public sealed partial class Plugin(ISwiftlyCore core):BasePlugin(core)
     private bool statusWriteFailed;
     private string? failure,reloadError,resetDelay;
     private int errors;
+    private RoundWriteWindow? roundWriteWindow;
+    private BankWriteWindow? bankWriteWindow;
     private readonly HashSet<ulong> dead=[],blocked=[];
     private bool Active=>module.Active&&settings.Enabled&&bank is not null&&failure is null;
     private bool Human(IPlayer p)=>p is {IsValid:true,IsAuthorized:true,IsFakeClient:false}&&BankPolicy.Steam(Id(p));
@@ -39,13 +42,15 @@ public sealed partial class Plugin(ISwiftlyCore core):BasePlugin(core)
     {
         LPLK.Common.RoundFileStore.BeginLoad(Core,this);
         try { LoadCore(hotReload); LPLK.Common.RoundFileStore.EndLoad(); }
-        catch { LPLK.Common.RoundFileStore.AbortLoad(); throw; }
+        catch { roundWriteWindow?.Dispose(); LPLK.Common.RoundFileStore.AbortLoad(); throw; }
     }
     private void LoadCore(bool hotReload)
     { ChatTheme.Initialize("LPLK_Economy",()=>Core.PlayerManager.GetAllPlayers().Where(p=>p.IsValid&&!p.IsFakeClient).Select(p=>p.Name));
         module=new(Core,"LPLK_Economy","Wirtschaft","lplk.economy.admin",OpenAdmin,p=>Core.Permission.PlayerHasPermission(p.SteamID,settings.AdminPermission));
         config=new(module.SettingsPath);settings=config.Current;module.Active=true;
-        try{bank=NetworkStorage.Open(LPLK.Common.RoundFileStore.DataPath(Core),settings);bank.RecoverBetRounds();bank.ResumeLottery(true);bank.ResumeRobbery(RobNow);DeliverBetClaims(false);try{bank.CheckReset(settings,ResetNow);}catch(BankRejected e){resetDelay=e.Message;}}
+        var window=new RoundWriteWindow(Core);window.Attach();roundWriteWindow=window;
+        bankWriteWindow=new(()=>window.IsOpen,window.WaitAsync);exportWriter.Window=bankWriteWindow;
+        try{bank=NetworkStorage.Open(LPLK.Common.RoundFileStore.DataPath(Core),settings);bank.UseWriteWindow(bankWriteWindow);bank.RecoverBetRounds();bank.ResumeLottery(true);bank.ResumeRobbery(RobNow);DeliverBetClaims(false);try{bank.CheckReset(settings,ResetNow);}catch(BankRejected e){resetDelay=e.Message;}}
         catch(Exception e){Fail(e);}
         titlePioneers=bank?.PioneerOwners()??[];titleAnnouncementPeriod=bank?.Period??0;ready=hotReload;
         Core.GameEvent.HookPost<EventRoundStart>(_=>{roundSettlement.Boundary(()=>{settlementRound++;robberyRoundEnded=false;roundActive=false;dead.Clear();if(ready)CheckMapCash();BettingWork(()=>bank!.CheckReset(settings,ResetNow));BettingWork(BeginBonusRound);BettingWork(BeginBountyRound);BettingWork(BeginTitleRound);BeginBettingRound();BeginLotteryRound();});return HookResult.Continue;});
@@ -56,7 +61,7 @@ public sealed partial class Plugin(ISwiftlyCore core):BasePlugin(core)
         Core.GameEvent.HookPre<EventPlayerDisconnect>(e=>{BettingWork(()=>BountyDisconnected(e.UserIdPlayer));BettingWork(()=>PublishBankPlayers(e.UserIdPlayer?.SteamID??0));return HookResult.Continue;});
         Core.GameEvent.HookPost<EventPlayerSpawn>(e=>{if(e.UserIdPlayer is {} p&&Human(p))bountyLives[p.SteamID]=bountyLives.GetValueOrDefault(p.SteamID)+1;return HookResult.Continue;});
         amountChatHook=Core.Command.HookClientChat(AmountChat);
-        WriteStatus();Core.Logger.LogInformation("LPLK_Economy 0.12.17 geladen; profil={Profile}; bereit={Healthy}",settings.Profile,failure is null);
+        WriteStatus();Core.Logger.LogInformation("LPLK_Economy {Version} geladen; profil={Profile}; bereit={Healthy}",Version,settings.Profile,failure is null);
     }
     public override void ConfigureSharedInterface(IInterfaceManager manager)
     {
@@ -82,8 +87,10 @@ public sealed partial class Plugin(ISwiftlyCore core):BasePlugin(core)
     }
     public override void Unload()
     {
+        if(bankWriteWindow is {IsOpen:false})Core.Logger.LogWarning("LPLK_Economy: Beim Entladen wird der letzte Bankstand vor dem Schließen gespeichert.");
+        bankWriteWindow?.BeginUnload();
         try { UnloadCore(); }
-        finally { LPLK.Common.RoundData.Drain(); LPLK.Common.DeferredJson.Drain(); LPLK.Common.RoundFileStore.Drain(); LPLK.Common.RoundFileStore.EndUnload(); }
+        finally { roundWriteWindow?.Dispose(); LPLK.Common.RoundData.Drain(); LPLK.Common.DeferredJson.Drain(); LPLK.Common.RoundFileStore.Drain(); LPLK.Common.RoundFileStore.EndUnload(); }
     }
     private void UnloadCore(){FinishPendingRound();BettingWork(FlushRoundKills);if(bank?.Networked==true)BettingWork(()=>bank.PublishBankPresence([],RobNow));amountRequests.Clear();if(amountChatHook!=Guid.Empty)Core.Command.UnhookClientChat(amountChatHook);amountChatHook=Guid.Empty;BettingWork(()=>EndLotteryRound(-1));BettingWork(()=>EndBettingRound(0,false));SaveRoundMemory();module.Active=false;ready=false;CompleteWebExport(true);exportWriter.Drain();bank?.Dispose(); LPLK.Common.DeferredJson.Drain(); }
     [EventListener<EventDelegates.OnMapLoad>]
@@ -178,7 +185,7 @@ public sealed partial class Plugin(ISwiftlyCore core):BasePlugin(core)
     private void WriteStatus()
     {
         RefreshDisplay();
-        try{DeferredJson.Queue(Path.Combine(LPLK.Common.RoundFileStore.DataPath(Core),"status.json"),new{updatedAt=DateTimeOffset.UtcNow,version="0.12.17",settings,persistence=new{policy=bank?.PersistencePolicy,memoryRevision=bank?.MemoryRevision,savedRevision=bank?.PersistedRevision,running=bank?.PersistenceRunning,error=bank?.PersistenceError,snapshotMs=bank?.SnapshotMilliseconds,writeMs=bank?.PersistenceMilliseconds},ready,effective=Active,healthy=failure is null,period=bank?.Period,accounts=display?.Accounts,transactions=display?.Transactions,pending=display?.Pending,profile=settings.Profile,mapBlocked,blockedPlayers=blocked.Count,errors,failure,reloadError,resetDelay,web=new{settings.WebBank.ExportEnabled,settings.WebBank.AdminChangesEnabled,exportPolicy="RoundEnd",lastExportAt=lastWebExportAt,error=webError,webExportMs,webExportRunning=webExportTask is not null},betting=new{activeRound=betActive,openRounds=display?.OpenBetRounds,claims=display?.BetClaims},lottery=new{activeRound=lotRound is not null,openRounds=display?.OpenLotteryRounds,superpot=display?.Superpot,refunds=display?.LotteryRefunds,abilities=settings.LottoAbilityBonus.Enabled,upgradeDiscounts=settings.Lotto.PermanentTicketUpgradeDiscountEnabled,cashCollection=settings.Lotto.CashToSuperpot.Enabled},titles=new{enabled=settings.TitleSystem.Enabled,catalog=TitleCatalog.All.Length,interest=settings.InterestSystem.Enabled,tax=settings.LuxuryTax.Enabled,rulerSlots=true,progressPeriod=bank?.Period},robbery=new{openOrders=display?.OpenRobberies,claims=display?.RobberyClaims},bounty=new{active=display?.ActiveBounties,pending=display?.PendingBounties,claims=display?.BountyClaims,marker=settings.BountyMarker.Enabled},displayError,displayRefreshSeconds=15,roundEndMs,roundEndPhases,roundSettlementPending=roundSettlement.Pending,settlementDelayMs=RoundSettlementQueue.DelayMilliseconds,lastRoundEndAt,lastRoundSettlementAt,queuedKillEvents=bank?.QueuedKillCount,killSavePolicy="RoundEnd",killReward=new{enabled=settings.KillReward.Enabled,claims=display?.KillClaims},features=new{killReward=Active&&settings.KillReward.Enabled,bounty=Active&&settings.BankEnabled&&settings.Bounty.Enabled,bank=Active&&settings.BankEnabled,betting=Active&&settings.Betting.Enabled,lottery=Active&&settings.Lotto.Enabled,robbery=Active&&settings.BankEnabled&&settings.BankRobbery.Enabled,titles=Active&&settings.BankEnabled&&settings.TitleSystem.Enabled}});statusWriteFailed=false;}
+        try{DeferredJson.Queue(Path.Combine(LPLK.Common.RoundFileStore.DataPath(Core),"status.json"),new{updatedAt=DateTimeOffset.UtcNow,version=Version,settings,persistence=new{policy=bank?.PersistencePolicy,writeWindow=roundWriteWindow?.Phase.ToString(),memoryRevision=bank?.MemoryRevision,savedRevision=bank?.PersistedRevision,running=bank?.PersistenceRunning,error=bank?.PersistenceError,snapshotMs=bank?.SnapshotMilliseconds,writeMs=bank?.PersistenceMilliseconds},ready,effective=Active,healthy=failure is null,period=bank?.Period,accounts=display?.Accounts,transactions=display?.Transactions,pending=display?.Pending,profile=settings.Profile,mapBlocked,blockedPlayers=blocked.Count,errors,failure,reloadError,resetDelay,web=new{settings.WebBank.ExportEnabled,settings.WebBank.AdminChangesEnabled,exportPolicy="RoundEnd",lastExportAt=lastWebExportAt,error=webError,webExportMs,webExportRunning=webExportTask is not null},betting=new{activeRound=betActive,openRounds=display?.OpenBetRounds,claims=display?.BetClaims},lottery=new{activeRound=lotRound is not null,openRounds=display?.OpenLotteryRounds,superpot=display?.Superpot,refunds=display?.LotteryRefunds,abilities=settings.LottoAbilityBonus.Enabled,upgradeDiscounts=settings.Lotto.PermanentTicketUpgradeDiscountEnabled,cashCollection=settings.Lotto.CashToSuperpot.Enabled},titles=new{enabled=settings.TitleSystem.Enabled,catalog=TitleCatalog.All.Length,interest=settings.InterestSystem.Enabled,tax=settings.LuxuryTax.Enabled,rulerSlots=true,progressPeriod=bank?.Period},robbery=new{openOrders=display?.OpenRobberies,claims=display?.RobberyClaims},bounty=new{active=display?.ActiveBounties,pending=display?.PendingBounties,claims=display?.BountyClaims,marker=settings.BountyMarker.Enabled},displayError,displayRefreshSeconds=15,roundEndMs,roundEndPhases,roundSettlementPending=roundSettlement.Pending,settlementDelayMs=RoundSettlementQueue.DelayMilliseconds,lastRoundEndAt,lastRoundSettlementAt,queuedKillEvents=bank?.QueuedKillCount,killSavePolicy="RoundEnd",killReward=new{enabled=settings.KillReward.Enabled,claims=display?.KillClaims},features=new{killReward=Active&&settings.KillReward.Enabled,bounty=Active&&settings.BankEnabled&&settings.Bounty.Enabled,bank=Active&&settings.BankEnabled,betting=Active&&settings.Betting.Enabled,lottery=Active&&settings.Lotto.Enabled,robbery=Active&&settings.BankEnabled&&settings.BankRobbery.Enabled,titles=Active&&settings.BankEnabled&&settings.TitleSystem.Enabled}});statusWriteFailed=false;}
         catch(Exception e)when(e is IOException or UnauthorizedAccessException)
         {if(!statusWriteFailed)Core.Logger.LogWarning(e,"LPLK_Economy: Status nicht schreibbar; Kontoführung bleibt aktiv.");statusWriteFailed=true;}
     }

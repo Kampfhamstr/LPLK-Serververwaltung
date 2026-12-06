@@ -1,5 +1,7 @@
 # LPLK CS2-Plugins
 
+[Schreibfenster und Workshop-Warteschlange](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/tag/write-windows-2026.12.06) · [Prüfstand](docs/WRITE-WINDOWS.md)
+
 [Begrüßung und Waffenstatistik](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/tag/welcome-0.1.0-statistics-0.2.25) · [Prüfstand](docs/WELCOME-STATISTICS.md)
 
 [Weapons 0.2.12: Only Pistols](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/tag/weapons-0.2.12-pistol-vote) · [Verhalten und Prüfstand](docs/PISTOL-VOTE.md)
