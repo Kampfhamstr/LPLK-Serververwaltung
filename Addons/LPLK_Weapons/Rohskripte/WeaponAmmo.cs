@@ -33,9 +33,10 @@ public sealed partial class Plugin
         catch(Exception error){Error(error);}
     }
     [EventListener<EventDelegates.OnMapLoad>]
-    public void AmmoMapLoad(IOnMapLoadEvent e){nativeReady=true;}
+    public void AmmoMapLoad(IOnMapLoadEvent e){pistolMapUnloading=false;nativeReady=true;}
     private HookResult WeaponEquip(EventItemEquip e)
     {
+        if(module.Active)QueuePistolInventory(e.UserIdPlayer);
         if(!module.Active||!settings.Enabled||!nativeReady||settings.Rules.Count==0)return HookResult.Continue;
         try
         {

@@ -25,6 +25,7 @@ public sealed record WeaponSettings
     public bool Enabled {get;init;}=true;
     public bool RestrictionEnabled {get;init;}=false;
     public bool RestrictUnknownWeapons {get;init;}=false;
+    public bool PistolVoteEnabled {get;init;}=false;
     public bool ShowRestrictionAlert {get;init;}=true;
     public string[] AllowedWeapons {get;init;}=WeaponCatalog.Preset("AllWeapons");
     public string ActivePreset {get;init;}="AllWeapons";
@@ -53,6 +54,11 @@ public sealed record WeaponSettings
 }
 public static class WeaponPolicy
 {
+    public static bool BlockedInPistolMode(string weapon) =>
+        weapon.StartsWith("weapon_",StringComparison.Ordinal) &&
+        weapon is not ("weapon_c4" or "weapon_bayonet" or "weapon_healthshot") &&
+        !weapon.StartsWith("weapon_knife",StringComparison.Ordinal) && WeaponCatalog.Find(weapon)?.Secondary != true;
+
     public static bool Restricted(WeaponSettings s,string weapon)=>s.Enabled&&s.RestrictionEnabled&&
         (WeaponCatalog.Find(weapon) is not null||s.RestrictUnknownWeapons)&&!s.AllowedWeapons.Contains(weapon,StringComparer.Ordinal);
     public static int? Quota(WeaponRule r,string map,int players)

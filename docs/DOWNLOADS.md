@@ -24,7 +24,7 @@
 | LPLK_Surf | 0.1.13 | [LPLK_Surf.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/fleet-2026.11.19-current/LPLK_Surf.zip) |
 | LPLK_Teams | 0.2.17 | [LPLK_Teams.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/menus-2026.11.19/LPLK_Teams.zip) |
 | LPLK_ThirdPerson | 0.1.11 | [LPLK_ThirdPerson.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/menus-2026.11.19/LPLK_ThirdPerson.zip) |
-| LPLK_Weapons | 0.2.11 | [LPLK_Weapons.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/menus-2026.11.19/LPLK_Weapons.zip) |
+| LPLK_Weapons | 0.2.12 | [LPLK_Weapons.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/weapons-0.2.12-pistol-vote/LPLK_Weapons.zip) |
 | LPLK_Whitelist | 0.2.14 | [LPLK_Whitelist.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/menus-2026.11.19/LPLK_Whitelist.zip) |
 | LPLK_Workshop | 0.1.3 | [LPLK_Workshop.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/fleet-2026.11.19-current/LPLK_Workshop.zip) |
 | LPLK_Zombie | 0.1.6 | [LPLK_Zombie.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/fleet-2026.11.19-current/LPLK_Zombie.zip) |

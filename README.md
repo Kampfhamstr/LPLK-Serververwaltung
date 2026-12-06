@@ -1,5 +1,7 @@
 # LPLK CS2-Plugins
 
+[Weapons 0.2.12: Only Pistols](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/tag/weapons-0.2.12-pistol-vote) · [Verhalten und Prüfstand](docs/PISTOL-VOTE.md)
+
 [Maps 0.4.36: robuster Workshop-Abgleich, nur Testserver](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/tag/maps-0.4.36-workshop-isolation) · [Prüfstand](docs/WORKSHOP-ABGLEICH.md)
 
 [Maps 0.4.35: Lunacy wie Flying Scoutsman](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/tag/maps-0.4.35-flying-scoutsman) · [Regel und Prüfstand](docs/LUNACY-FLYING-SCOUTSMAN.md)

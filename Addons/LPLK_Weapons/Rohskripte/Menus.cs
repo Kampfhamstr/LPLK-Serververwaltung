@@ -63,14 +63,15 @@ public sealed partial class Plugin
     private void Guns(IPlayer p,bool? secondary)
     {
         if(!PlayerAllowed(p)){p.SendLplkChat("[LPLK] Waffenauswahl ausgeschaltet oder keine Berechtigung.");return;}
-        if(secondary==true){PlayerWeapons(p,"Pistolen",true);return;}
+        if(PistolModeActive&&secondary==false){p.SendLplkChat("[LPLK] Only Pistols gilt bis zum Mapende. !secondary öffnet die Pistolen-Auswahl.");return;}
+        if(PistolModeActive||secondary==true){PlayerWeapons(p,"Pistolen",true);return;}
         CompactMenu.Open(Core,p,"LPLK · Waffenauswahl",()=>module.Active,PlayerAllowed,_=>WeaponCatalog.Groups.Where(g=>secondary!=false||g!="Pistolen").Select(g=>(g,(Action<IPlayer>)(a=>PlayerWeapons(a,g,secondary)))).ToArray(),BackToMenu);
     }
     private void BackToMenu(IPlayer p){if(Core.Command.IsCommandRegistered("sw_menu"))p.ExecuteCommand("sw_menu");}
     private void PlayerWeapons(IPlayer p,string group,bool? secondary)
     {
         if(!lives.TryGetValue(p.PlayerID,out long life))lives[p.PlayerID]=life=++generation;
-        CompactMenu.Open(Core,p,"Waffen · "+group,()=>module.Active,PlayerAllowed,_=>WeaponCatalog.All.Where(w=>w.Group==group&&WeaponPolicy.MenuAllows(settings,w.Id))
+        CompactMenu.Open(Core,p,"Waffen · "+group,()=>module.Active,PlayerAllowed,_=>WeaponCatalog.All.Where(w=>w.Group==group&&WeaponPolicy.MenuAllows(settings,w.Id)&&!PistolModeBlocks(w.Id))
             .Select(w=>(w.Name,(Action<IPlayer>)(a=>
             {
                 if(life!=lives.GetValueOrDefault(a.PlayerID,-1)){a.SendLplkChat("[LPLK] Neue Runde oder neues Leben: Waffenauswahl bitte erneut öffnen.");return;}
@@ -81,6 +82,7 @@ public sealed partial class Plugin
     {
         // Bind already validates the originating session and current menu; recheck
         // rights, life, team, configuration and quota immediately before mutation.
+        if(PistolModeBlocks(entry.Id)){p.SendLplkChat("[LPLK] Only Pistols gilt bis zum Mapende.");return;}
         if(!PlayerAllowed(p)||!WeaponPolicy.MenuAllows(settings,entry.Id)||!p.IsAlive||!p.Controller.IsValid||p.Controller.TeamNum is not (2 or 3)||p.PlayerPawn is not {IsValid:true} pawn||pawn.WeaponServices is not {} services||pawn.ItemServices is not {} items)
         {p.SendLplkChat("[LPLK] Auswahl momentan nicht möglich; lebender Spieler in T/CT erforderlich.");return;}
         var old=services.MyWeapons.Select(h=>h.Value).Where(w=>w is {IsValid:true}&&WeaponCatalog.Find(WeaponName(w))?.Secondary==entry.Secondary).ToArray();

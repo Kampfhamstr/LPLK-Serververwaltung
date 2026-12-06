@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Addons/LPLK_Weapons/Rohskripte/PistolVote.cs" Link="PistolVote.cs"/>
+    <Compile Include="../../Addons/LPLK_Weapons/Rohskripte/WeaponPolicy.cs" Link="WeaponPolicy.cs"/>
+    <Compile Include="../../Addons/_Gemeinsam/WeaponCatalog.cs" Link="WeaponCatalog.cs"/>
+  </ItemGroup>
+</Project>
