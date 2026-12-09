@@ -19,7 +19,12 @@ static class StatisticsSaveChecks
   Call("RequestRoundSave");Call("RequestRoundSave");check(scheduled.Count==1&&!File.Exists(Path.Combine(directory,"statistics.json")),"Repeated round requests remain in RAM until the delayed callback");scheduled.Dequeue()();Call("CompleteStatisticsWrite",true);
   string path=Path.Combine(directory,"statistics.json");check(StatsData.Read(path).Players[id].Pvp.Kills==2&&File.Exists(Path.Combine(directory,"web",id+".json")),"Background save commits snapshot and matching web export");
   using(var ranking=System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(directory,"web","ranking.json"))))check(ranking.RootElement.GetProperty("boards").GetProperty("kills")[0].GetProperty("kills").GetInt64()==2,"Background worker writes ranking from the same detached round snapshot");
-  player.Pvp.Kills=3;Set("dirty",true);Call("RequestRoundSave");player.Pvp.Kills=4;Set("dirty",true);plugin.Unload();
+  player.Pvp.Kills=3;Set("dirty",true);Call("RequestRoundSave");player.Pvp.Kills=4;Set("dirty",true);
+  // Human gameplay has no idle flush: emulate a ranking job waiting for round end.
+  ((Timer?)typeof(LPLK.Common.RoundFileStore).GetField("reader",BindingFlags.Static|BindingFlags.NonPublic)!.GetValue(null))?.Dispose();
+  var pendingRanking=LPLK.Common.RoundFileStore.RunAfterRound(()=>13L);Set("weaponExportTask",pendingRanking);
+  var unloading=Task.Run(()=>plugin.Unload());
+  check(unloading.Wait(TimeSpan.FromSeconds(3))&&pendingRanking.IsCompletedSuccessfully,"Unload releases a queued round-end export before waiting; no game-thread deadlock");
   check(StatsData.Read(path).Players[id].Pvp.Kills==4,"Unload drains background writer then commits newer live changes");
   scheduled.Clear();
   var failureWorld=new MenuWorld{DataDirectory=Path.Combine(directory,"failure")};Directory.CreateDirectory(failureWorld.DataDirectory);var failing=new LPLK_Statistics.Plugin(Core(failureWorld));failing.Load(false);

@@ -16,7 +16,7 @@ namespace LPLK_Weapons;
 [PluginMetadata(Id="LPLK_Weapons",Name="LPLK_Weapons",Version=Plugin.Version,Author="LPLK",Description="Waffenfreigaben, Teamquoten und gruppierte Waffenauswahl",MinimumAPIVersion="1.4.14")]
 public sealed partial class Plugin(ISwiftlyCore core):BasePlugin(core)
 {
-    private const string Version="0.2.12";
+    private const string Version="0.2.15";
     private ModuleSupport module=null!;
     private WeaponSettings settings=new();
     private WatchedSettings<WeaponSettings> config=null!;
@@ -108,13 +108,10 @@ public sealed partial class Plugin(ISwiftlyCore core):BasePlugin(core)
         if(!module.Active||!settings.Enabled||(!settings.RestrictionEnabled&&!PistolModeActive)||ctx.Params.Entity.DesignerName!="player")return;
         try
         {
-            var info=ctx.Params.Info;
-            var ability=info.Ability.Value;
+            var ability=ctx.Params.Info.Ability.Value;
             bool blockedWeapon=ability is {IsValid:true}&&ability.DesignerName.StartsWith("weapon_",StringComparison.Ordinal)&&
                 (PistolWeaponBlocked(ability.As<CBasePlayerWeapon>())||WeaponPolicy.Restricted(settings,WeaponName(ability.As<CBasePlayerWeapon>())));
-            bool blockedGrenade=PistolModeActive&&info.Inflictor.Value?.DesignerName is
-                "hegrenade_projectile" or "molotov_projectile" or "incgrenade_projectile" or "inferno";
-            if(blockedWeapon||blockedGrenade){ctx.SetHookResult(HookResult.Stop);damageBlocked++;}
+            if(blockedWeapon){ctx.SetHookResult(HookResult.Stop);damageBlocked++;}
         }
         catch(Exception e){Error(e);}
     }

@@ -114,6 +114,19 @@ void Prepare(object plugin,string id)
     }
 }
 var weapons=new LPLK_Weapons.Plugin(world.Core);Prepare(weapons,"LPLK_Weapons");weapons.Status(world.Context);
+Check(world.Labels.Any(l=>l.Contains("Pistolenrunde starten")),"Admin menu offers manual pistol start");
+var pistolFlags=BindingFlags.Instance|BindingFlags.NonPublic;
+var adminVote=(PistolVote)typeof(LPLK_Weapons.Plugin).GetField("pistolVote",pistolFlags)!.GetValue(weapons)!;
+var pistolStart=world.Find("Pistolenrunde starten");
+world.Permissions.Clear();await world.Click(pistolStart);
+Check(!adminVote.Accepted,"Revoked admin cannot start a pistol round through a stale menu");
+world.Permissions.Add("lplk.admin");weapons.Status(world.Context);await world.Click("Pistolenrunde starten");
+Check(!adminVote.Accepted&&world.Messages.Last().Contains("nicht bereit"),"Manual start fails safely before native map readiness");
+adminVote.SetByAdmin(true);weapons.Status(world.Context);
+Check(world.Labels.Any(l=>l.Contains("Pistolenrunde beenden")),"Active mode offers manual end");
+var pistolEnd=world.Find("Pistolenrunde beenden");world.Session++;await world.Click(pistolEnd);
+Check(adminVote.Accepted,"Old player session cannot end pistol mode");
+adminVote.SetByAdmin(false);weapons.Status(world.Context);await world.Click("Einstellungen");await world.Click("Waffen");
 Check(world.Labels.Any(l=>l.Contains("Einzelne Waffen")),"Weapon restrictions directly available");await world.Click("Einzelne Waffen");
 Check(world.Current!.Configuration.MaxVisibleItems==5,"Weapon groups paginated");await world.Click("Pistolen");Check(world.Current!.Configuration.MaxVisibleItems==5,"Pistol list paginated");
 weapons.GunsCommand(world.Context);Check(world.Messages.Last().Contains("ausgeschaltet"),"Disabled guns command refuses access");
@@ -131,7 +144,7 @@ var retained=(WeaponSettings)typeof(LPLK_Weapons.Plugin).GetField("settings",Bin
 Check(!retained.MenuEnabled&&retained.AllowedWeapons.Length==34,"Invalid external update retains last validated settings");
 Check(typeof(LPLK_Weapons.Plugin).GetField("reloadError",BindingFlags.Instance|BindingFlags.NonPublic)!.GetValue(weapons) is string,"Reload failure visible");
 File.WriteAllText(configPath,JsonSerializer.Serialize(w));
-var combat=new LPLK_CombatRules.Plugin(world.Core);Prepare(combat,"LPLK_CombatRules");combat.Status(world.Context);await world.Click("Waffen");
+var combat=new LPLK_CombatRules.Plugin(world.Core);Prepare(combat,"LPLK_CombatRules");combat.Status(world.Context);await world.Click("Einstellungen");await world.Click("Goldene Regel");await world.Click("Waffen");
 Check(world.Labels.Count==5&&world.Labels.Any(s=>s.Contains("#FF7070")&&s.Contains("SSG 08")),"Golden weapon switches: Scout disabled, max five rows");
 Check(world.Labels.Last()=="<font color='#FFFFFF'>Zurück</font>","Unnumbered white return");
 async Task Choose(string label)

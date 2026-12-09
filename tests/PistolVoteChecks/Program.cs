@@ -10,9 +10,9 @@ void Check(bool expected, string message)
 Check(!new WeaponSettings().PistolVoteEnabled, "opt-in defaults off");
 Check(WeaponCatalog.Preset("PistolsOnly").All(w => !WeaponPolicy.BlockedInPistolMode(w)), "all ten native pistols allowed");
 Check(WeaponCatalog.All.Where(w => !w.Secondary).All(w => WeaponPolicy.BlockedInPistolMode(w.Id)), "stock nonpistols blocked");
-foreach (var id in new[]{"weapon_taser","weapon_hegrenade","weapon_flashbang","weapon_railgun","weapon_unknown"})
+foreach (var id in new[]{"weapon_railgun","weapon_unknown"})
     Check(WeaponPolicy.BlockedInPistolMode(id), $"block {id}");
-foreach (var id in new[]{"weapon_c4","weapon_knife","weapon_knife_t","weapon_knife_karambit","weapon_bayonet","weapon_healthshot","item_kevlar","item_defuser"})
+foreach (var id in new[]{"weapon_c4","weapon_taser","weapon_hegrenade","weapon_flashbang","weapon_smokegrenade","weapon_molotov","weapon_incgrenade","weapon_decoy","weapon_knife","weapon_knife_t","weapon_knife_karambit","weapon_bayonet","weapon_healthshot","item_kevlar","item_defuser"})
     Check(!WeaponPolicy.BlockedInPistolMode(id), $"preserve {id}");
 Check(!vote.Start(true, [], 0), "empty warmup cannot start");
 Check(vote.Start(true, [1, 1, 2, 0], 10), "authorized warmup electorate starts");
@@ -62,4 +62,30 @@ Check(!vote.Cast(40, true, 33003, vote.Serial), "unassigned client excluded");
 Check(vote.Cast(20, false, 33004, vote.Serial) && vote.Cast(30, true, 33005, vote.Serial), "both playing votes count");
 Check(vote.Finish(eligible, 33006, true) && vote.Yes == 2 && vote.No == 1 && vote.Accepted,
     "spectator has equal voice and breaks a one-to-one tie");
+vote.Restore(false, false, false);
+Check(vote.Start(true, [1, 2, 3], 35000), "dismissal vote starts with three eligible people");
+int dismissalSerial = vote.Serial;
+Check(vote.Cast(1, true, 35001, dismissalSerial), "explicit yes is counted");
+Check(vote.Cast(2, false, 35002, dismissalSerial), "explicit dismissal uses a real no ballot");
+Check(!vote.Cast(2, true, 35003, dismissalSerial), "dismissal cannot be overwritten by a delayed click");
+Check(!vote.Cast(1, false, 35004, dismissalSerial), "closing after an explicit yes cannot overwrite the ballot");
+Check(vote.Finish([1, 2, 3], 65000, false) && !vote.Accepted && vote.Yes == 1 && vote.No == 1,
+    "dismissal ties yes and an untouched timeout remains an abstention");
+vote.Restore(false,false,false);
+Check(vote.Start(true,[1,2],70000),"admin test starts during pending vote");
+int oldSerial=vote.Serial;
+vote.SetByAdmin(true);
+Check(vote.Accepted&&!vote.Active&&vote.WarmupOffered&&vote.FirstRoundOffered,"admin starts directly and consumes automatic offers");
+Check(!vote.Cast(1,false,70001,oldSerial)&&!vote.Finish([1,2],99999,true),"stale vote cannot undo admin start");
+vote.SetByAdmin(false);
+Check(!vote.Accepted&&!vote.Active,"admin ends active pistol mode");
+Check(!vote.Start(true,[1],80000)&&!vote.Start(false,[1],80000),"manual end is not undone by an automatic re-vote");
+var flags=(vote.WarmupOffered,vote.FirstRoundOffered,vote.Accepted);
+vote.Restore(flags.WarmupOffered,flags.FirstRoundOffered,flags.Accepted);
+Check(!vote.Accepted&&!vote.Start(false,[1],90000),"manual end survives same-map reload");
+vote.SetByAdmin(true);Check(vote.Accepted,"admin can restart a manually ended pistol mode");
+vote.Restore(false,false,false);Check(!vote.Accepted&&vote.Start(true,[1],100000),"new map resets admin choice and permits regular vote");
+Check(!PistolVote.MayOffer(true,0)&&!PistolVote.MayOffer(true,1),"No automatic pistol offer during warmup");
+Check(PistolVote.MayOffer(false,0),"Automatic pistol offer only before first completed round");
+Check(!PistolVote.MayOffer(false,1)&&!PistolVote.MayOffer(false,15),"No repeat question in later rounds");
 Console.WriteLine($"{n} Pistolenabstimmungs- und Waffenregelprüfungen erfolgreich");

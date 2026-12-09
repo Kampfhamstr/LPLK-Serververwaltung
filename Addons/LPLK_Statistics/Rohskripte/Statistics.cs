@@ -108,7 +108,7 @@ public static class StatPolicy
  public static readonly string[] Grenades=["hegrenade","flashbang","smokegrenade","decoy","molotov","incgrenade","inferno"];
  public static string Clean(string value)=>new(value.Where(c=>!char.IsControl(c)).Take(48).ToArray());
  public static string Html(string value)=>WebUtility.HtmlEncode(Clean(value));
- internal static string WeaponInspectHtml(StatsData data, ulong playerId, string weapon)
+ internal static string WeaponInspectHtml(StatsData data, ulong playerId, string weapon, uint? original = null)
  {
   long ownKills = data.Players.GetValueOrDefault(playerId)?.Weapons.GetValueOrDefault(weapon) ?? 0;
   var ranking = data.Players
@@ -118,7 +118,7 @@ public static class StatPolicy
    .ThenBy(row => row.Id)
    .ToArray();
   int rank = Array.FindIndex(ranking, row => row.Id == playerId) + 1;
-  string header = $"<font color='#D8A63A'>StatTrak · {Html(weapon)}</font><br>Deine Kills: {ownKills} · Rang: {(rank > 0 ? rank.ToString() : "–")}";
+  string header = $"<font color='#D8A63A'>StatTrak · {Html(weapon)} [Original: {OriginalStatTrakPolicy.Hud(original)}]</font><br>LPLK-Abschüsse: {ownKills} · Rang: {(rank > 0 ? rank.ToString() : "–")}";
   if (ranking.Length == 0)
    return header + "<br>Führend: –<br>Abstand: –";
 
@@ -129,12 +129,14 @@ public static class StatPolicy
 
    var second = ranking[1];
    long lead = ownKills - second.Kills;
-   string gap = lead == 0 ? "Gleichstand mit Platz 2" : $"Vorsprung: {lead} Kills";
-   return header + $"<br>Platz 2: {Html(second.Name)} · {second.Kills} Kills<br>{gap}";
+   string gap = lead == 0 ? "Gleichstand: <font color='#FFFFFF'>0</font>" : $"Vorsprung: <font color='#70E080'>+{lead:N0}</font>";
+   return header + $"<br>Platz 2: {Html(second.Name)} · {second.Kills:N0}<br>{gap}";
   }
 
   var leader = ranking[0];
-  return header + $"<br>Führend: {Html(leader.Name)} · {leader.Kills} Kills<br>Abstand: {leader.Kills - ownKills} Kills";
+  long behind = leader.Kills - ownKills;
+  string difference = behind == 0 ? "Gleichstand: <font color='#FFFFFF'>0</font>" : $"Rückstand: <font color='#FF7070'>−{behind:N0}</font>";
+  return header + $"<br>Führend: {Html(leader.Name)} · {leader.Kills:N0}<br>{difference}";
  }
  public static string? Weapon(string? value)
  {

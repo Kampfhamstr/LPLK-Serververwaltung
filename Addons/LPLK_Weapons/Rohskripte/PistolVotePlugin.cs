@@ -126,6 +126,7 @@ public sealed partial class Plugin
             if (SendPistolNotices(PistolNoticeKind.Accepted)) SavePistolVote();
             return;
         }
+        if (phase.Warmup) { CancelPistolVote(); return; }
         if (!settings.Enabled || !settings.PistolVoteEnabled || pistolVoteError is not null)
         {
             CancelPistolVote();
@@ -147,7 +148,7 @@ public sealed partial class Plugin
                 return;
             }
         }
-        if (!phase.Warmup && phase.CompletedRounds != 0)
+        if (!PistolVote.MayOffer(phase.Warmup,phase.CompletedRounds))
         {
             pistolRoundOneEnded = true;
             return;
@@ -179,8 +180,8 @@ public sealed partial class Plugin
             }
             if (pistolNotified.Contains(notice)) continue;
             player.SendLplkChat(kind == PistolNoticeKind.Accepted
-                ? "[LPLK] Only Pistols ist aktiv. Der Pistolenmodus gilt bis zum Mapende."
-                : "[LPLK] Only Pistols bis Mapende? Das Ja/Nein-Menü öffnest du mit !pistole, !pistol oder !pistols.");
+                ? "[LPLK] Only Pistols ist aktiv. Pistolen, Granaten, Messer und Taser sind bis zum Mapende erlaubt."
+                : "[LPLK] Only Pistols bis Mapende? !pistole, !pistol oder !pistols öffnet die Abstimmung. Schließen zählt als Nein.");
             pistolNotified.Add(notice);
             sent = true;
         }
@@ -200,7 +201,7 @@ public sealed partial class Plugin
         }
         SavePistolVote();
         Core.PlayerManager.SendLplkChat($"[LPLK] Only Pistols: {pistolVote.Yes} Ja / {pistolVote.No} Nein. " +
-            (pistolVote.Accepted ? "Nur Pistolen bis zum Mapende." : "Die bisherigen Waffenregeln gelten weiter."));
+            (pistolVote.Accepted ? "Pistolen, Granaten, Messer und Taser bis zum Mapende." : "Die bisherigen Waffenregeln gelten weiter."));
     }
 
     private void PistolVoteRoundEnd()
@@ -229,30 +230,63 @@ public sealed partial class Plugin
         ClosePistolVoteMenu(player.PlayerID);
         int serial = pistolVote.Serial;
         var numbers = new MenuNumbers();
-        var builder = Core.MenusAPI.CreateBuilder().SetPlayerFrozen(false).Design
+        var builder = Core.MenusAPI.CreateBuilder().SetPlayerFrozen(false).DisableSound().Design
             .SetMenuTitle(MenuColors.Heading("Only Pistols bis Mapende?")).Design.SetMaxVisibleItems(5);
-        foreach (bool yes in new[] { true, false })
+        var config = Core.MenusAPI.Configuration;
+        if (PistolDismissKey(config) is {} dismiss)
         {
-            var option = new ButtonMenuOption(numbers.Next(yes ? "Ja · Nur Pistolen" : "Nein · Bisherige Waffenregeln"))
+            // The common close callback also fires for replacement menus, timeouts and unload.
+            builder.DisableExit().AddExtraButton(dismiss, "Schließen = Nein", (actor, menu) =>
+                DismissPistolVote(actor.PlayerID, actor.SessionId, menu, serial));
+        }
+        foreach (bool yes in new[] { false, true })
+        {
+            var option = new ButtonMenuOption(numbers.Next(yes ? "Ja · Only Pistols" : "Nein · Bisherige Waffenregeln"))
                 { CloseAfterClick = false };
-            GameThreadMenu.Bind(Core, option, player, () => module.Active, actor =>
-            {
-                if (!settings.Enabled || !settings.PistolVoteEnabled || !PistolVoter(actor) || MapVoteBusy() ||
-                    PistolVotePhase() is not {} phase || phase.Map != pistolVoteMap ||
-                    phase.Warmup != pistolVote.Warmup ||
-                    (!phase.Warmup && (phase.CompletedRounds != 0 || pistolRoundOneEnded)) ||
-                    !pistolVote.Cast(actor.SteamID, yes, Environment.TickCount64, serial))
-                    return;
-
-                ClosePistolVoteMenu(actor.PlayerID);
-                actor.SendLplkChat(yes ? "[LPLK] Ja-Stimme gespeichert." : "[LPLK] Nein-Stimme gespeichert.");
-            });
+            GameThreadMenu.Bind(Core, option, player, () => module.Active, actor => CastPistolVote(actor, yes, serial));
             builder.AddOption(option);
         }
         var menu = builder.Build();
         MenuPresentation.Apply(menu);
         pistolMenus[player.PlayerID] = (player, menu, player.SessionId);
         Core.MenusAPI.OpenMenuForPlayer(player, menu);
+    }
+
+    private static KeyBind? PistolDismissKey(MenuManagerConfiguration config)
+    {
+        if (string.Equals(config.InputMode?.Trim(), "wasd", StringComparison.OrdinalIgnoreCase)) return KeyBind.A;
+        if (!string.Equals(config.InputMode?.Trim(), "button", StringComparison.OrdinalIgnoreCase) ||
+            !Enum.TryParse<KeyBind>(config.ButtonsExit, true, out var key) || key == default ||
+            key == ButtonKey(config.ButtonsScroll) || key == ButtonKey(config.ButtonsScrollBack))
+            return null;
+        return key;
+    }
+
+    private static KeyBind ButtonKey(string button) => Enum.TryParse<KeyBind>(button, true, out var key) ? key : default;
+
+    private void DismissPistolVote(int slot, ulong session, IMenuAPI menu, int serial)
+    {
+        Core.Scheduler.NextWorldUpdate(() =>
+        {
+            var actor = Core.PlayerManager.GetPlayer(slot);
+            if (actor is null || actor.SessionId != session ||
+                !pistolMenus.TryGetValue(slot, out var shown) || !ReferenceEquals(shown.Menu, menu) ||
+                !ReferenceEquals(Core.MenusAPI.GetCurrentMenu(actor), menu)) return;
+            CastPistolVote(actor, false, serial);
+        });
+    }
+
+    private void CastPistolVote(IPlayer actor, bool yes, int serial)
+    {
+        if (!module.Active || !settings.Enabled || !settings.PistolVoteEnabled || !PistolVoter(actor) || MapVoteBusy() ||
+            PistolVotePhase() is not {} phase || phase.Map != pistolVoteMap ||
+            phase.Warmup != pistolVote.Warmup ||
+            (!phase.Warmup && (phase.CompletedRounds != 0 || pistolRoundOneEnded)) ||
+            !pistolVote.Cast(actor.SteamID, yes, Environment.TickCount64, serial))
+            return;
+
+        ClosePistolVoteMenu(actor.PlayerID);
+        actor.SendLplkChat(yes ? "[LPLK] Ja-Stimme gespeichert." : "[LPLK] Nein-Stimme gespeichert.");
     }
 
     private void ClosePistolVoteMenu(int slot)
@@ -297,6 +331,6 @@ public sealed partial class Plugin
             return;
         }
         context.ReplyLplk(PistolModeActive ? "[LPLK] Only Pistols gilt bis zum Mapende." :
-            "[LPLK] Für dich ist gerade keine Pistolenabstimmung offen. Das Zeitfenster ist Warm-up und Runde 1.");
+            "[LPLK] Für dich ist gerade keine Pistolenabstimmung offen. Die Abfrage erscheint nur in Runde 1.");
     }
 }

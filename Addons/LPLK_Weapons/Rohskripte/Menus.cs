@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 
 namespace LPLK_Weapons;
 
-public sealed partial class Plugin
+ public sealed partial class Plugin
 {
     private bool PlayerAllowed(IPlayer p){RefreshSettings();return module.Active&&p.IsValid&&p.IsAuthorized&&!p.IsFakeClient&&settings.Enabled&&settings.MenuEnabled&&
         (settings.MenuTeam==0||p.Controller is {IsValid:true}&&p.Controller.TeamNum==settings.MenuTeam)&&
@@ -22,7 +22,7 @@ public sealed partial class Plugin
     private void AdminHome(IPlayer p,string? section)=>MenuRows.Home(p,"LPLK · Waffen & Auswahl",(a,t,r,b)=>AdminPage(a,t,r,b),OpenAdminRows,section,("Allgemein",SettingsMenuRows),("Waffen",RestrictionsRows),("Auswahl",SelectionSettingsRows));
     private IReadOnlyList<(string,Action<IPlayer>)> OpenAdminRows(IPlayer p) => ((Func<IPlayer,IReadOnlyList<(string,Action<IPlayer>)>>)(_=>new (string,Action<IPlayer>)[]
     {
-("Sonderregeln",SpecialRules),        ("Status",a=>a.SendLplkChat($"[LPLK] Preset {settings.ActivePreset}; {settings.AllowedWeapons.Length} Freigaben; {settings.Rules.Count} Sonderregeln; Fehler {errors}. Mapquoten und Rechte: settings.json / Rules."))
+PistolAdminRow(), ("Sonderregeln",SpecialRules),        ("Status",a=>a.SendLplkChat($"[LPLK] Preset {settings.ActivePreset}; {settings.AllowedWeapons.Length} Freigaben; {settings.Rules.Count} Sonderregeln; Fehler {errors}. Mapquoten und Rechte: settings.json / Rules."))
     }))(p);
     private void SettingsMenu(IPlayer p) => AdminHome(p,"Allgemein");
     private IReadOnlyList<(string,Action<IPlayer>)> SettingsMenuRows(IPlayer p) => ((Func<IPlayer,IReadOnlyList<(string,Action<IPlayer>)>>)(_=>new (string,Action<IPlayer>)[]

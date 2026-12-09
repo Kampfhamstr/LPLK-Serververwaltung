@@ -56,8 +56,9 @@ public static class WeaponPolicy
 {
     public static bool BlockedInPistolMode(string weapon) =>
         weapon.StartsWith("weapon_",StringComparison.Ordinal) &&
-        weapon is not ("weapon_c4" or "weapon_bayonet" or "weapon_healthshot") &&
-        !weapon.StartsWith("weapon_knife",StringComparison.Ordinal) && WeaponCatalog.Find(weapon)?.Secondary != true;
+        weapon is not ("weapon_c4" or "weapon_bayonet" or "weapon_healthshot" or "weapon_taser") &&
+        !weapon.StartsWith("weapon_knife",StringComparison.Ordinal) &&
+        GrenadeAmmoSlot(weapon)<0 && WeaponCatalog.Find(weapon)?.Secondary != true;
 
     public static bool Restricted(WeaponSettings s,string weapon)=>s.Enabled&&s.RestrictionEnabled&&
         (WeaponCatalog.Find(weapon) is not null||s.RestrictUnknownWeapons)&&!s.AllowedWeapons.Contains(weapon,StringComparer.Ordinal);

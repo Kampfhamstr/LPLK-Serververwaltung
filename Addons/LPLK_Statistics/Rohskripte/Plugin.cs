@@ -12,10 +12,10 @@ using SwiftlyS2.Shared.Plugins;
 using SwiftlyS2.Shared.SchemaDefinitions;
 
 namespace LPLK_Statistics;
-[PluginMetadata(Id="LPLK_Statistics",Name="LPLK_Statistics",Version="0.2.25",Author="LPLK; references Michael Zauche, K4ryuu",Description="PvP, Bottraining, Waffen-StatTrak und Schadenübersicht",MinimumAPIVersion="1.4.14")]
+[PluginMetadata(Id="LPLK_Statistics",Name="LPLK_Statistics",Version="0.3.2",Author="LPLK; references Michael Zauche, K4ryuu",Description="PvP, Bottraining, Waffen-StatTrak und Schadenübersicht",MinimumAPIVersion="1.5.1")]
 public sealed partial class Plugin(ISwiftlyCore core):BasePlugin(core)
 {
- private const string PluginVersion = "0.2.25";
+ private const string PluginVersion = "0.3.2";
  private ModuleSupport module=null!;private StatisticsSettings settings=new();private StatsData data=new();
  private readonly ShotLedger shots=new();private readonly FireLedger fires=new();
  private readonly Dictionary<string,(bool Held,long At)> inspect=[];
@@ -40,7 +40,7 @@ public sealed partial class Plugin(ISwiftlyCore core):BasePlugin(core)
  { ChatTheme.Initialize("LPLK_Statistics",()=>Core.PlayerManager.GetAllPlayers().Where(p=>p.IsValid&&!p.IsFakeClient).Select(p=>p.Name));
   module=new(Core,"LPLK_Statistics","Statistik","lplk.statistics.admin",OpenAdmin);
   config=new(module.SettingsPath,StatisticsSettings.Validate);settings=config.Current;mapReady=hotReload;
-  dataPath=Path.Combine(LPLK.Common.RoundFileStore.DataPath(Core),"statistics.json");data=StatsData.Read(dataPath);foreach(ulong id in data.Players.Keys)pendingExports.Add(id);dirty=true;module.Active=true;
+  dataPath=Path.Combine(LPLK.Common.RoundFileStore.DataPath(Core),"statistics.json");data=StatsData.Read(dataPath);originalPath=Path.Combine(LPLK.Common.RoundFileStore.DataPath(Core),"original-stattrak.json");originals=OriginalStatTrakData.Read(originalPath);foreach(ulong id in data.Players.Keys)pendingExports.Add(id);dirty=true;module.Active=true;
   Core.GameHooks.Movement.RunCommand.Pre+=Inspect;
   Core.GameEvent.HookPost<EventWeaponFire>(Fire);Core.GameEvent.HookPost<EventPlayerHurt>(Hurt);Core.GameEvent.HookPost<EventPlayerDeath>(Death);
   Core.GameEvent.HookPost<EventGrenadeThrown>(e=>{if(Live&&Human(e.UserIdPlayer))fires.Throw(Session(e.UserIdPlayer!),StatPolicy.Weapon(e.Weapon)??"",Environment.TickCount64);return HookResult.Continue;});
@@ -59,11 +59,11 @@ public sealed partial class Plugin(ISwiftlyCore core):BasePlugin(core)
         try { UnloadCore(); }
         finally { LPLK.Common.RoundData.Drain(); LPLK.Common.DeferredJson.Drain(); LPLK.Common.RoundFileStore.Drain(); LPLK.Common.RoundFileStore.EndUnload(); }
     }
-    private void UnloadCore(){module.Active=false;Core.GameHooks.Movement.RunCommand.Pre-=Inspect;Flush();weaponCapture=null;CompleteWeaponExport(true);ClearTransient();ownership.Clear();knownWeapons.Clear();playClocks.Clear();roundPlayers.Clear(); LPLK.Common.DeferredJson.Drain(); }
+    private void UnloadCore(){module.Active=false;SaveOriginals(true);Core.GameHooks.Movement.RunCommand.Pre-=Inspect;Flush();weaponCapture=null;LPLK.Common.RoundFileStore.Flush();CompleteWeaponExport(true);ClearTransient();ownership.Clear();knownWeapons.Clear();playClocks.Clear();roundPlayers.Clear(); LPLK.Common.DeferredJson.Drain(); }
  [EventListener<EventDelegates.OnMapLoad>]
  public void MapLoad(IOnMapLoadEvent e){mapReady=true;}
  [EventListener<EventDelegates.OnMapUnload>]
- public void MapUnload(IOnMapUnloadEvent e){mapReady=false;RequestKillSave();ClearTransient();ownership.Clear();knownWeapons.Clear();playClocks.Clear();roundPlayers.Clear();}
+ public void MapUnload(IOnMapUnloadEvent e){mapReady=false;SaveOriginals();RequestKillSave();ClearTransient();ownership.Clear();knownWeapons.Clear();playClocks.Clear();roundPlayers.Clear();}
  [EventListener<EventDelegates.OnClientDisconnected>]
  public void Disconnected(IOnClientDisconnectedEvent e)
  {
@@ -125,7 +125,7 @@ public sealed partial class Plugin(ISwiftlyCore core):BasePlugin(core)
   var weapon=p.PlayerPawn?.WeaponServices?.ActiveWeapon.Value;if(weapon is not {IsValid:true})return;
   string? w=StatPolicy.Weapon(Core.Helpers.GetClassnameByDefinitionIndex(weapon.AttributeManager.Item.ItemDefinitionIndex));if(w is null)return;
   inspect[key]=(held,now);
-  p.SendCenterHTML(StatPolicy.WeaponInspectHtml(data,p.SteamID,w),settings.HudDurationMs);
+  var original=ReadOriginal(p,weapon);p.SendCenterHTML(StatPolicy.WeaponInspectHtml(data,p.SteamID,w,original?.Count),settings.HudDurationMs);
  }
  private void Flush()
  {
@@ -136,7 +136,7 @@ public sealed partial class Plugin(ISwiftlyCore core):BasePlugin(core)
  [EventListener<EventDelegates.OnTick>]
  public void Tick()
  {
-  if(!module.Active)return;ExtendedTick(Environment.TickCount64);AdvanceWeaponCapture();if(Environment.TickCount64<nextStatus)return;nextStatus=Environment.TickCount64+2000;
+  if(!module.Active)return;ExtendedTick(Environment.TickCount64);OriginalTick(Environment.TickCount64);AdvanceWeaponCapture();if(Environment.TickCount64<nextStatus)return;nextStatus=Environment.TickCount64+2000;
   CompleteStatisticsWrite();
   config.Reload();SyncSettings();reloadError=config.Error;
   WriteStatus();
@@ -172,7 +172,7 @@ public sealed partial class Plugin(ISwiftlyCore core):BasePlugin(core)
  private void WriteStatus()
  {
   CompleteWeaponExport();
-  try{LPLK.Common.DeferredJson.Queue(Path.Combine(LPLK.Common.RoundFileStore.DataPath(Core),"status.json"),new{version=PluginVersion,updatedAt=DateTimeOffset.UtcNow,mapReady,settings.Enabled,settings.PvpEnabled,settings.BotTrainingEnabled,settings.WeaponTracking,settings.InspectHud,trigger="InspectOnly",settings.DamageCenter,settings.DamageConsole,players=data.Players.Count,dirty,errors,saveError,reloadError,weaponExportError,weaponExportMs,roundEndMs,statisticsWriteMs,statisticsWriteRunning=statisticsWrite is not null,killSavePending,weaponExportRunning=weaponExportTask is not null,weaponSnapshotRunning=weaponCapture is not null});statusWriteFailed=false;}
+  try{LPLK.Common.DeferredJson.Queue(Path.Combine(LPLK.Common.RoundFileStore.DataPath(Core),"status.json"),new{version=PluginVersion,updatedAt=DateTimeOffset.UtcNow,mapReady,settings.Enabled,settings.PvpEnabled,settings.BotTrainingEnabled,settings.WeaponTracking,settings.InspectHud,trigger="InspectOnly",originalRecords=originals.Players.Values.Sum(x=>x.Count),originalAccessBlocked,originalReadErrors,originalReadMs,originalSaveError,settings.DamageCenter,settings.DamageConsole,players=data.Players.Count,dirty,errors,saveError,reloadError,weaponExportError,weaponExportMs,roundEndMs,statisticsWriteMs,statisticsWriteRunning=statisticsWrite is not null,killSavePending,weaponExportRunning=weaponExportTask is not null,weaponSnapshotRunning=weaponCapture is not null});statusWriteFailed=false;}
   catch(Exception e)when(e is IOException or UnauthorizedAccessException){if(!statusWriteFailed)Core.Logger.LogWarning(e,"LPLK_Statistics: Status nicht schreibbar.");statusWriteFailed=true;}
  }
  private void Save(IPlayer actor,Func<StatisticsSettings,StatisticsSettings> edit)

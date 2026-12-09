@@ -1,3 +1,5 @@
+Aktuell: [Original-StatTrak und Pistolenrunde](docs/ORIGINAL-STATTRAK.md) – Statistics 0.3.2 und Weapons 0.2.15; Pakete und Prüfgrenzen in der Anleitung.
+
 # LPLK CS2-Plugins
 
 [Maps 0.4.38 – Lunacy-Abstimmung](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/tag/maps-0.4.38-lunacy-restart-delay) · [Prüfstand](docs/LUNACY-ABSTIMMUNG-0.4.38.md)

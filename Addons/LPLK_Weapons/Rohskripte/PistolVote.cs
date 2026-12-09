@@ -16,6 +16,7 @@ internal sealed class PistolVote
     internal int Yes { get; private set; }
     internal int No { get; private set; }
 
+    internal static bool MayOffer(bool warmup,int completedRounds)=>!warmup&&completedRounds==0;
     internal static bool EligibleTeam(int team) => team is 1 or 2 or 3;
 
     internal bool Start(bool warmup, IEnumerable<ulong> players, long now)
@@ -79,5 +80,12 @@ internal sealed class PistolVote
         FirstRoundOffered = firstRoundOffered;
         Accepted = accepted;
         Yes = No = 0;
+    }
+
+    internal void SetByAdmin(bool enabled)
+    {
+        // An explicit admin choice replaces any pending vote and consumes both
+        // automatic offers for this map. Stale vote callbacks cannot undo it.
+        Restore(true, true, enabled);
     }
 }
