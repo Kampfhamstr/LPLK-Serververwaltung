@@ -33,7 +33,7 @@ public sealed partial class Plugin
   if(now>=nextExtraMapStatus)
   {
    nextExtraMapStatus=now+10000;
-   DeferredJson.Queue(Path.Combine(RoundFileStore.DataPath(Core),"extra-workshop-status.json"),new{version="0.1.14",updatedAt=DateTimeOffset.UtcNow,input=extraMapFile.Status,state=extraMapMaintenance.State,maps=extraMapMaintenance.Results.ToArray()});
+   DeferredJson.Queue(Path.Combine(RoundFileStore.DataPath(Core),"extra-workshop-status.json"),new{version="0.1.15",updatedAt=DateTimeOffset.UtcNow,input=extraMapFile.Status,state=extraMapMaintenance.State,maps=extraMapMaintenance.Results.ToArray()});
   }
  }
 }

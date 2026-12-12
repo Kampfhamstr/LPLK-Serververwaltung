@@ -1,3 +1,9 @@
+# LPLK_Maps 0.4.39 – RTV-Countdown
+
+Countdown in der Bildschirmmitte und Alert drei Sekunden vor dem RTV-Mapwechsel.
+
+[Download](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/rtv-countdown-maps-0.4.39-surf-0.1.15/LPLK_Maps.zip) · [Bedienung und Prüfgrenzen](../../docs/RTV-COUNTDOWN.md)
+
 # LPLK_Maps 0.4.38
 
 [Plugin](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/maps-0.4.38-lunacy-restart-delay/LPLK_Maps.zip) · [Quellen](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/maps-0.4.38-lunacy-restart-delay/LPLK-Plugins-Source.zip)

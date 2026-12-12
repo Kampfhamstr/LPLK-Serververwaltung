@@ -12,14 +12,14 @@
 | LPLK_Demos | 0.2.6 | [LPLK_Demos.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/write-windows-2026.12.06/LPLK_Demos.zip) |
 | LPLK_Economy | 0.12.18 | [LPLK_Economy.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/write-windows-2026.12.06/LPLK_Economy.zip) |
 | LPLK_Fluch | 0.1.11 | [LPLK_Fluch.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/menus-2026.11.19/LPLK_Fluch.zip) |
-| LPLK_Maps | 0.4.38 | [LPLK_Maps.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/maps-0.4.38-lunacy-restart-delay/LPLK_Maps.zip) |
+| LPLK_Maps | 0.4.39 | [LPLK_Maps.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/rtv-countdown-maps-0.4.39-surf-0.1.15/LPLK_Maps.zip) |
 | LPLK_NadeEffects | 0.1.11 | [LPLK_NadeEffects.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/menus-2026.11.19/LPLK_NadeEffects.zip) |
 | LPLK_Parachute | 0.1.14 | [LPLK_Parachute.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/menus-2026.11.19/LPLK_Parachute.zip) |
 | LPLK_Sounds | 0.1.18 (Testserver) | [LPLK_Sounds.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/sounds-0.1.18/LPLK_Sounds.zip) |
 | LPLK_LambdaSounds | 0.1.0 | [LPLK_LambdaSounds.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/lambda-sounds-0.1.0/LPLK_LambdaSounds.zip) |
 | LPLK_FacadeSounds | 0.1.1 | [LPLK_FacadeSounds.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/facade-sounds-0.1.1/LPLK_FacadeSounds.zip) |
 | LPLK_Statistics | 0.3.2 | [LPLK_Statistics.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/statistics-0.3.2-weapons-0.2.15/LPLK_Statistics.zip) |
-| LPLK_Surf | 0.1.14 | [LPLK_Surf.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/write-windows-2026.12.06/LPLK_Surf.zip) |
+| LPLK_Surf | 0.1.15 | [LPLK_Surf.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/rtv-countdown-maps-0.4.39-surf-0.1.15/LPLK_Surf.zip) |
 | LPLK_Teams | 0.2.17 | [LPLK_Teams.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/menus-2026.11.19/LPLK_Teams.zip) |
 | LPLK_ThirdPerson | 0.1.11 | [LPLK_ThirdPerson.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/menus-2026.11.19/LPLK_ThirdPerson.zip) |
 | LPLK_Weapons | 0.2.15 | [LPLK_Weapons.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/statistics-0.3.2-weapons-0.2.15/LPLK_Weapons.zip) |

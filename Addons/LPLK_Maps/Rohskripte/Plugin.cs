@@ -19,7 +19,7 @@ using SwiftlyS2.Shared.SchemaDefinitions;
 
 namespace LPLK_Maps;
 
-[PluginMetadata(Id="LPLK_Maps",Name="LPLK_Maps",Version="0.4.38",Author="LPLK",Description="MapChooser, RTV, Nominate und Workshop-Verwaltung",MinimumAPIVersion="1.4.14")]
+[PluginMetadata(Id="LPLK_Maps",Name="LPLK_Maps",Version="0.4.39",Author="LPLK",Description="MapChooser, RTV, Nominate und Workshop-Verwaltung",MinimumAPIVersion="1.4.14")]
 public sealed partial class Plugin(ISwiftlyCore core):BasePlugin(core)
 {
     private ModuleSupport module=null!;
@@ -90,7 +90,7 @@ public sealed partial class Plugin(ISwiftlyCore core):BasePlugin(core)
         Core.GameEvent.HookPost<EventGamePhaseChanged>(e=>{if(e.NewPhase==(short)GamePhase.GAMEPHASE_MATCH_ENDED)MatchEnded();return HookResult.Continue;});
         Core.GameEvent.HookPost<EventCsWinPanelMatch>(_=>{if(Core.Game.MatchData.Phase!=GamePhase.GAMEPHASE_HALFTIME)MatchEnded();return HookResult.Continue;});
         Core.Scheduler.DelayBySeconds(3,()=>{if(!module.Active)return;ReadWarmup();RecordMap();MeasureCurrent(null);});
-        Core.Logger.LogInformation("LPLK_Maps 0.4.38: {Count} Katalogeinträge, {Available} verfügbar; {Candidates} Kandidaten / {Seconds}s",maps.Count,maps.Count(Available),settings.MapsToShow,settings.VoteSeconds);
+        Core.Logger.LogInformation("LPLK_Maps 0.4.39: {Count} Katalogeinträge, {Available} verfügbar; {Candidates} Kandidaten / {Seconds}s",maps.Count,maps.Count(Available),settings.MapsToShow,settings.VoteSeconds);
     }
     public override void ConfigureSharedInterface(IInterfaceManager manager)
     {
@@ -122,17 +122,17 @@ public sealed partial class Plugin(ISwiftlyCore core):BasePlugin(core)
         try { UnloadCore(); }
         finally { LPLK.Common.RoundData.Drain(); LPLK.Common.DeferredJson.Drain(); LPLK.Common.RoundFileStore.Drain(); LPLK.Common.RoundFileStore.EndUnload(); mapAudit?.WaitForReleasedWrites(); }
     }
-    private void UnloadCore(){SaveLunacyGravity();RestoreLunacyGravity();CancelLunacyVote();SaveNominations();maintenance?.Dispose();StopWorkshopTest();ResetParity();if(module is not null)module.Active=false;generation++;collectionCancellation?.Cancel();CloseMenus(); LPLK.Common.DeferredJson.Drain(); }
+    private void UnloadCore(){ResetRtvCountdown();SaveLunacyGravity();RestoreLunacyGravity();CancelLunacyVote();SaveNominations();maintenance?.Dispose();StopWorkshopTest();ResetParity();if(module is not null)module.Active=false;generation++;collectionCancellation?.Cancel();CloseMenus(); LPLK.Common.DeferredJson.Drain(); }
     [EventListener<EventDelegates.OnMapLoad>]
     public void MapLoad(IOnMapLoadEvent e)
     {
-        ResetParity();generation++;CancelVote();rtv.Clear();ResetNominations();nextMap=null;changeAtRoundEnd=false;
+        ResetRtvCountdown();ResetParity();generation++;CancelVote();rtv.Clear();ResetNominations();nextMap=null;changeAtRoundEnd=false;
         preparedStartupMap="";startupMapGate.MapLoaded(Environment.TickCount64);emptyMapClock.Reset();mapStarted=Environment.TickCount64;rounds=0;warmup=true;matchEnded=false;endVoteStarted=false;
         LunacyMapLoaded();if(settings.RescanOnMapLoad)Scan();
         int serial=generation;
         Core.Scheduler.DelayBySeconds(3,()=>{if(module.Active&&serial==generation){ReadWarmup();RecordMap();MeasureCurrent(null);if(transitionIssued)transitionDue=Environment.TickCount64;}});
     }
-    [EventListener<EventDelegates.OnMapUnload>]public void MapUnload(IOnMapUnloadEvent e){CloseLunacyMenus();RestoreLunacyGravity();SaveNominations();nominationMapUnloading=true;ResetParity();generation++;CancelVote();}
+    [EventListener<EventDelegates.OnMapUnload>]public void MapUnload(IOnMapUnloadEvent e){ResetRtvCountdown();CloseLunacyMenus();RestoreLunacyGravity();SaveNominations();nominationMapUnloading=true;ResetParity();generation++;CancelVote();}
     [EventListener<EventDelegates.OnClientDisconnected>]public void Disconnect(IOnClientDisconnectedEvent e){Close(e.PlayerId);CloseLunacyMenu(e.PlayerId);}
     private void ReadWarmup(){if(Core.EntitySystem.GetGameRules() is {} rules)warmup=rules.WarmupPeriod;}
     private void RecordMap()
@@ -150,6 +150,7 @@ public sealed partial class Plugin(ISwiftlyCore core):BasePlugin(core)
         TickWorkshopMaintenance(now);TickStartupRotation(now);TickEmptyRotation(now);
         if(probeId is not null&&pending is not null&&!transitionIssued&&AnyHuman())
         {var cancelled=maps.FirstOrDefault(m=>m.Id==probeId);if(cancelled is not null)ReplaceMap(cancelled with{LastProbeAt=null});probeId=null;pending=null;lastTransition="Automatische Prüfung pausiert: Spieler verbunden";WriteStatus();}
+        TickRtvCountdown(now);
         if(pending is not null&&now>=transitionDue){if(transitionIssued)VerifyPending();else IssuePending();}
         AutoProbe(now);
         if(adminSelectedVote&&voteEnds>0&&now>=voteEnds)FinishVote();
@@ -234,7 +235,7 @@ public sealed partial class Plugin(ISwiftlyCore core):BasePlugin(core)
         var markerTime=DateTimeOffset.UtcNow;
         candidates=newMapMarkers.OrderNominations(selected is not null?pool:MapPolicy.CandidateSelection(pool.OrderBy(_=>Random.Shared.Next()).ToList(),nominatedCandidates,limit,settings.BalancedCategories,pool.Where(m=>newMapMarkers.IsPromoted(m.Id,markerTime)).Select(m=>m.Id).ToHashSet()),markerTime);
         int seconds=(source==Reason.EndOfMap||selected is not null)&&settings.EndVoteSeconds>0?settings.EndVoteSeconds:settings.VoteSeconds;
-        reason=source;adminSelectedVote=adminChoice;if(source==Reason.EndOfMap)endVoteStarted=true;ballots.Clear();rtv.Clear();directVotes.Clear();voteEnds=Environment.TickCount64+seconds*1000L;
+        rtvSelectedMapId=null;reason=source;adminSelectedVote=adminChoice;if(source==Reason.EndOfMap)endVoteStarted=true;ballots.Clear();rtv.Clear();directVotes.Clear();voteEnds=Environment.TickCount64+seconds*1000L;
         AuditVoteStarted(actor);
         Core.PlayerManager.SendLplkChat($"[LPLK] Map-Abstimmung läuft {seconds}s. Menü: !mapchooser");foreach(var p in voters)ShowVote(p);return true;
     }
@@ -251,7 +252,7 @@ public sealed partial class Plugin(ISwiftlyCore core):BasePlugin(core)
         AuditResult(online,legal,leaders,winner,extended);
         ballots.Clear();candidates.Clear();rtv.Clear();if(extended)return;
         if(leaders.Count==0){endVoteStarted=false;nextVoteAllowed=Environment.TickCount64+Math.Max(5,settings.FailedVoteCooldownSeconds)*1000L;Core.PlayerManager.SendLplkChat("[LPLK] Abstimmung ohne gültiges Ergebnis: Mapkriterien haben sich geändert.");return;}
-        nextMap=winner!;if(adminSelectedVote)adminNextMapId=nextMap.Id;adminSelectedVote=false;Core.PlayerManager.SendLplkChat("[LPLK] Nächste Map: "+nextMap.Name);
+        nextMap=winner!;rtvSelectedMapId=reason==Reason.Rtv&&!adminSelectedVote?nextMap.Id:null;if(adminSelectedVote)adminNextMapId=nextMap.Id;adminSelectedVote=false;Core.PlayerManager.SendLplkChat("[LPLK] Nächste Map: "+nextMap.Name);
         lunacyDirectVote=lunacyRoundEnded=false;
         if(!BeginLunacyVote(nextMap))CompleteSelectedVote();
     }
@@ -264,7 +265,7 @@ public sealed partial class Plugin(ISwiftlyCore core):BasePlugin(core)
             if(!AdminAvailable(map)){actor?.SendLplkChat("[LPLK] Karte technisch nicht verfügbar.");return;}
             if(pending is not null&&transitionIssued){actor?.SendLplkChat("[LPLK] Mapwechsel wurde bereits an den Server übergeben.");return;}
             if(idleTransition)CompleteAutomaticJournal("Durch administrative Mapwahl ersetzt");
-            pending=null;nextMap=map;adminNextMapId=map.Id;changeAtRoundEnd=false;idleTransition=false;probeId=probeOrigin=null;
+            ResetRtvCountdown();pending=null;nextMap=map;adminNextMapId=map.Id;changeAtRoundEnd=false;idleTransition=false;probeId=probeOrigin=null;
         }
         if(!CameraMapReady(map))return;
         if(!admin&&settings.BuiltinMapsOnly&&map.Workshop&&!manualTest)return;
@@ -275,7 +276,14 @@ public sealed partial class Plugin(ISwiftlyCore core):BasePlugin(core)
         if(lunacyVote.Active)return;
         if(adminSource is not null)Audit("admin_map_change",new {actor=Actor(actor),source=adminSource,mapId=map.Id,mapName=map.Name,delaySeconds=seconds});
         CancelVote();idleTransition=false;pending=map;attempts=0;transitionIssued=false;transitionDue=Environment.TickCount64+seconds*1000L;
-        lastTransition="Geplant: "+map.Id;Core.PlayerManager.SendLplkChat($"[LPLK] Wechsel zu {map.Name} in {seconds}s.");WriteStatus();
+        rtvCountdown.Reset();
+        if(!admin&&rtvSelectedMapId==map.Id)
+        {
+            rtvCountdown.Prepare(map.Id,seconds);transitionDue=Environment.TickCount64;
+            Core.PlayerManager.SendLplkChat($"[LPLK] RTV: Wechsel zu {map.Name} nach {rtvCountdown.DelaySeconds} Sekunden Countdown, sobald die Karte bereit ist.");
+        }
+        else Core.PlayerManager.SendLplkChat($"[LPLK] Wechsel zu {map.Name} in {seconds}s.");
+        lastTransition="Geplant: "+map.Id;WriteStatus();
     }
     private void IssuePending()
     {
@@ -285,16 +293,25 @@ public sealed partial class Plugin(ISwiftlyCore core):BasePlugin(core)
         {CompleteAutomaticJournal("Workshop-Item nicht erreichbar");pending=null;nextMap=null;idleTransition=false;transitionIssued=false;lastTransition="Workshop-Map nicht erreichbar: "+map.Id;WriteStatus();return;}
         if(!CameraMapReady(map)){CompleteAutomaticJournal("SourceTV-Kameraschutz fehlt");pending=null;nextMap=null;idleTransition=false;lastTransition="Lionfort gesperrt: SourceTV-Kameraschutz fehlt";WriteStatus();return;}
         if(idleTransition&&(!PreparedMapReady(map)||!PrepareAutomaticJournal(map))){transitionDue=Environment.TickCount64+1000;lastTransition="Vorbereitung: "+map.Id;return;}
-        if(map.Workshop&&!EnoughDisk(map)){transitionDue=Environment.TickCount64+5000;lastTransition=poolMessage;return;}
+        if(map.Workshop&&!EnoughDisk(map)){PauseRtvCountdown();transitionDue=Environment.TickCount64+5000;lastTransition=poolMessage;return;}
         if(map.Workshop)
         {
             bool localReady=installed.Contains(map.Id)||TestMapFileReady(map.Id);
             if(!workshopDownloads.PrepareMap(map.Id,Environment.TickCount64,localReady)||!localReady)
             {
-                transitionDue=Environment.TickCount64+2000;
+                PauseRtvCountdown();transitionDue=Environment.TickCount64+2000;
                 lastTransition="Warte auf lokale Installation der Workshop-Karte: "+map.Id;
                 return;
             }
+        }
+        if(rtvCountdown.MapId==map.Id)
+        {
+            long now=Environment.TickCount64;
+            if(!rtvCountdown.Running){rtvCountdown.Start(now);TickRtvCountdown(now);WriteStatus();return;}
+            TickRtvCountdown(now);
+            if(now<rtvCountdown.Deadline)return;
+            Core.Logger.LogInformation("LPLK_RTV_CHANGE map={Map} at={At} alertElapsedMs={Elapsed}",map.Id,now,now-rtvAlertAt);
+            rtvCountdown.Reset();
         }
         attempts++;transitionIssued=true;transitionDue=Environment.TickCount64+(installed.Contains(map.Id)?settings.VerifySeconds:240)*1000L;
         // Tick runs on the game thread. Both supported APIs expose ExecuteCommand;
@@ -336,11 +353,11 @@ public sealed partial class Plugin(ISwiftlyCore core):BasePlugin(core)
     private void CloseMenus(){foreach(int id in menus.Keys.ToArray())Close(id);}
     private void WriteStatus()
     {
-        try{LPLK.Common.DeferredJson.Queue(Path.Combine(LPLK.Common.RoundFileStore.DataPath(Core),"status.json"),new {updatedAt=DateTimeOffset.UtcNow,version="0.4.38",reloadError,lionfortCameraProtection=CameraProtectionReady(),scan=new{running=scanTask is not null,error=scanError,milliseconds=scanMilliseconds,vpkReads=scanVpkReads},currentMap=CurrentMap,workshop=Workshop,idleRotationMinutes=settings.IdleRotationMinutes,rotateStartupMap=settings.RotateStartupMap,preparedStartupMap,startupRotationStatus,startupRotationPending=startupMapGate.Pending,catalog=maps.Count,available=maps.Count(Available),measured=maps.Count(MapPolicy.Measured),approved=maps.Count(MapPolicy.LimitsApproved),measurementOnly=settings.MeasurementOnly,limitReview=maps.OrderBy(m=>m.Name).Select(m=>new {m.Id,m.Name,m.InPool,m.Enabled,m.Removed,m.MinPlayers,m.MaxPlayers,m.ConfiguredMaxPlayers,m.WorkshopResult,m.TSpawns,m.CtSpawns,m.BombSites,m.Hostages,m.MeasuredAt,m.ProbeError,m.LimitProposal,approved=MapPolicy.LimitsApproved(m)}),activePool=maps.Count(m=>m.InPool&&m.Enabled&&!m.Removed),poolMessage,extraMaps=extraMapFile?.Status,newMaps=NewMapStatus(),nominationState=NominationStatus(),lunacy=LunacyStatus(),probeId,voteSeconds=settings.VoteSeconds,mapsToShow=settings.MapsToShow,transition=lastTransition});statusWriteFailed=false;}
+        try{LPLK.Common.DeferredJson.Queue(Path.Combine(LPLK.Common.RoundFileStore.DataPath(Core),"status.json"),new {updatedAt=DateTimeOffset.UtcNow,version="0.4.39",reloadError,lionfortCameraProtection=CameraProtectionReady(),scan=new{running=scanTask is not null,error=scanError,milliseconds=scanMilliseconds,vpkReads=scanVpkReads},currentMap=CurrentMap,workshop=Workshop,idleRotationMinutes=settings.IdleRotationMinutes,rotateStartupMap=settings.RotateStartupMap,preparedStartupMap,startupRotationStatus,startupRotationPending=startupMapGate.Pending,catalog=maps.Count,available=maps.Count(Available),measured=maps.Count(MapPolicy.Measured),approved=maps.Count(MapPolicy.LimitsApproved),measurementOnly=settings.MeasurementOnly,limitReview=maps.OrderBy(m=>m.Name).Select(m=>new {m.Id,m.Name,m.InPool,m.Enabled,m.Removed,m.MinPlayers,m.MaxPlayers,m.ConfiguredMaxPlayers,m.WorkshopResult,m.TSpawns,m.CtSpawns,m.BombSites,m.Hostages,m.MeasuredAt,m.ProbeError,m.LimitProposal,approved=MapPolicy.LimitsApproved(m)}),activePool=maps.Count(m=>m.InPool&&m.Enabled&&!m.Removed),poolMessage,extraMaps=extraMapFile?.Status,newMaps=NewMapStatus(),nominationState=NominationStatus(),lunacy=LunacyStatus(),probeId,rtvCountdown=RtvCountdownStatus(),voteSeconds=settings.VoteSeconds,mapsToShow=settings.MapsToShow,transition=lastTransition});statusWriteFailed=false;}
         catch(Exception e)when(e is IOException or UnauthorizedAccessException){if(!statusWriteFailed)Core.Logger.LogWarning(e,"LPLK_Maps: Statusdatei nicht schreibbar");statusWriteFailed=true;}
     }
     [Command("lplk_maps")]
-    public void Status(ICommandContext ctx){if(ctx.Sender is {} p)OpenAdmin(p);else{RefreshSettings();if(ctx.Args is ["lunacyprobe",var lunacyStep]){LunacyProbe(ctx,lunacyStep);return;}if(ctx.Args is ["lunacycheck"]){ctx.ReplyLplk("LPLK_LUNACY "+JsonSerializer.Serialize(LunacyStatus()));return;}if(ctx.Args is ["nominationcheck"]){ctx.ReplyLplk("LPLK_NOMINATION "+JsonSerializer.Serialize(NominationStatus()));return;}if(ctx.Args is ["nominationprobe",var step]){NominationReloadProbe(ctx,step);return;}if(ctx.Args is ["activationprobe"]){NewMapActivationProbe(ctx);return;}if(ctx.Args is ["poolcheck"]){ctx.ReplyLplk("LPLK_MAP_POOL "+JsonSerializer.Serialize(PoolReadout()));return;}if(ctx.Args is ["newmaps"]){ctx.ReplyLplk("LPLK_NEW_MAPS "+JsonSerializer.Serialize(NewMapStatus()));return;}if(ctx.Args is ["lionfort-block"]){ctx.ReplyLplk(BlockLionfort());return;}if(ctx.Args is ["lionfort-release"]){ctx.ReplyLplk(ReleaseLionfort());return;}if(ctx.Args is ["parityprobe"]){ParityProbe(ctx);return;}WriteStatus();ctx.ReplyLplk($"LPLK_Maps 0.4.38: catalog={maps.Count}; available={maps.Count(Available)}; vote={voteEnds>0}; duration={settings.VoteSeconds}; candidates={settings.MapsToShow}; reloadError={reloadError??"none"}; {lastTransition}");}}
+    public void Status(ICommandContext ctx){if(ctx.Sender is {} p)OpenAdmin(p);else{RefreshSettings();if(ctx.Args is ["countdowncheck"]){ctx.ReplyLplk("LPLK_RTV_COUNTDOWN_STATE "+JsonSerializer.Serialize(RtvCountdownStatus()));return;}if(ctx.Args is ["countdownprobe"]){RtvCountdownProbe(ctx);return;}if(ctx.Args is ["lunacyprobe",var lunacyStep]){LunacyProbe(ctx,lunacyStep);return;}if(ctx.Args is ["lunacycheck"]){ctx.ReplyLplk("LPLK_LUNACY "+JsonSerializer.Serialize(LunacyStatus()));return;}if(ctx.Args is ["nominationcheck"]){ctx.ReplyLplk("LPLK_NOMINATION "+JsonSerializer.Serialize(NominationStatus()));return;}if(ctx.Args is ["nominationprobe",var step]){NominationReloadProbe(ctx,step);return;}if(ctx.Args is ["activationprobe"]){NewMapActivationProbe(ctx);return;}if(ctx.Args is ["poolcheck"]){ctx.ReplyLplk("LPLK_MAP_POOL "+JsonSerializer.Serialize(PoolReadout()));return;}if(ctx.Args is ["newmaps"]){ctx.ReplyLplk("LPLK_NEW_MAPS "+JsonSerializer.Serialize(NewMapStatus()));return;}if(ctx.Args is ["lionfort-block"]){ctx.ReplyLplk(BlockLionfort());return;}if(ctx.Args is ["lionfort-release"]){ctx.ReplyLplk(ReleaseLionfort());return;}if(ctx.Args is ["parityprobe"]){ParityProbe(ctx);return;}WriteStatus();ctx.ReplyLplk($"LPLK_Maps 0.4.39: catalog={maps.Count}; available={maps.Count(Available)}; vote={voteEnds>0}; duration={settings.VoteSeconds}; candidates={settings.MapsToShow}; reloadError={reloadError??"none"}; {lastTransition}");}}
     [Command("lplk_map")][CommandAlias("map")][CommandAlias("setmap")]
     public void ChangeCommand(ICommandContext ctx)
     {

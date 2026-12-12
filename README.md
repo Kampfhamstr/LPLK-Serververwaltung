@@ -1,3 +1,5 @@
+Aktuell: [RTV-Countdown mit Drei-Sekunden-Alert](docs/RTV-COUNTDOWN.md) – Maps 0.4.39 und Surf 0.1.15.
+
 Aktuell: [Original-StatTrak und Pistolenrunde](docs/ORIGINAL-STATTRAK.md) – Statistics 0.3.2 und Weapons 0.2.15; Pakete und Prüfgrenzen in der Anleitung.
 
 # LPLK CS2-Plugins

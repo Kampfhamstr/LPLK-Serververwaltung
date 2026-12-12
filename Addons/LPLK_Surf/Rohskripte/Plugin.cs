@@ -26,7 +26,7 @@ using SwiftlyS2.Shared.SchemaDefinitions;
 
 namespace LPLK_Surf;
 
-[PluginMetadata(Id = "LPLK_Surf", Version = "0.1.14", Name = "LPLK_Surf", Author = "Michael Zauche / OpenAI", Description = "Surf/KZ timer with courses, practice, records, replays and categorized map voting for SwiftlyS2")]
+[PluginMetadata(Id = "LPLK_Surf", Version = "0.1.15", Name = "LPLK_Surf", Author = "Michael Zauche / OpenAI", Description = "Surf/KZ timer with courses, practice, records, replays and categorized map voting for SwiftlyS2")]
 public sealed partial class Plugin(ISwiftlyCore core) : BasePlugin(core)
 {
     private const string ConfigFile = "config.jsonc";
@@ -117,7 +117,7 @@ public sealed partial class Plugin(ISwiftlyCore core) : BasePlugin(core)
         if(_config.Enabled){RegisterCommands(); RegisterTriggerHooks(); RegisterGameHooks();
         Next(() => { _map = CurrentMap(); LoadZones(); ScanWorkshopMaps(); _currentWorkshopId=CurrentWorkshopId(); ApplyServerSettings(); ApplyTransparentPlayers(); ScanNativeMapTriggers(); });}
         WriteStatus();
-        Core.Logger.LogInformation("[LPLK_Surf] v0.1.14 geladen. Map={Map}, Zonen={Zones}, Workshopmaps={Maps}, HotReload={HotReload}", _map, _zones.Stages.Count + (_zones.Start is null ? 0 : 1) + (_zones.End is null ? 0 : 1), _workshopMaps.Count, hotReload);
+        Core.Logger.LogInformation("[LPLK_Surf] v0.1.15 geladen. Map={Map}, Zonen={Zones}, Workshopmaps={Maps}, HotReload={HotReload}", _map, _zones.Stages.Count + (_zones.Start is null ? 0 : 1) + (_zones.End is null ? 0 : 1), _workshopMaps.Count, hotReload);
     }
 
     public override void Unload()
@@ -999,7 +999,7 @@ public sealed partial class Plugin(ISwiftlyCore core) : BasePlugin(core)
     }
 
     private void RtvCommand(ICommandContext c) { IPlayer? p=Player(c); if(p is null)return;if(!_config.MapVote.Enabled){Reply(p,"[red]Mapvote ist deaktiviert.");return;}bool wasActive=_voteActive;if(!_voteActive&&_nextMap is null&&!_rtv.Contains(p.SteamID))HandleRtv(p);if(!wasActive&&_voteActive)return;OpenTrackedMenu(p,BuildRtvMenu(p)); }
-    private void HandleRtv(IPlayer p) { if(!_config.MapVote.Enabled||(_endOfMapVoteStarted&&_nextMap is not null)||!_rtv.Add(p.SteamID))return; int players=Math.Max(1,Core.PlayerManager.GetAllValidPlayers().Count(x=>!x.IsFakeClient)); int need=Math.Max(_config.MapVote.RtvMinPlayers,(int)Math.Ceiling(players*_config.MapVote.RtvPercentage/100.0)); Broadcast($"{p.Name} möchte RTV ({_rtv.Count}/{need})."); if(_rtv.Count>=need) StartVote(); }
+    private void HandleRtv(IPlayer p) { if(!_config.MapVote.Enabled||(_endOfMapVoteStarted&&_nextMap is not null)||!_rtv.Add(p.SteamID))return; int players=Math.Max(1,Core.PlayerManager.GetAllValidPlayers().Count(x=>!x.IsFakeClient)); int need=Math.Max(_config.MapVote.RtvMinPlayers,(int)Math.Ceiling(players*_config.MapVote.RtvPercentage/100.0)); Broadcast($"{p.Name} möchte RTV ({_rtv.Count}/{need})."); if(_rtv.Count>=need) StartVote(fromRtv:true); }
     private void NominateCommand(ICommandContext c)
     {
         IPlayer? p=Player(c);if(p is null)return;string q=Args(c);if(string.IsNullOrWhiteSpace(q)){OpenTrackedMenu(p,BuildNominationMenu(p));return;}
@@ -1011,7 +1011,7 @@ public sealed partial class Plugin(ISwiftlyCore core) : BasePlugin(core)
     }
     private void VoteCommand(ICommandContext c) { IPlayer? p=Player(c); if(p is null)return; if(!_voteActive){OpenTrackedMenu(p,BuildMapsMenu(p));return;} string arg=Args(c); if(int.TryParse(arg,out int n)&&n>0&&n<=_voteCandidates.Count){TryCastMapVote(p,_voteCandidates[n-1].Id);return;} OpenTrackedMenu(p,BuildVoteMenu(p)); }
     private void NextMapCommand(ICommandContext c) { IPlayer? p=Player(c); if(p is not null) Reply(p,_nextMap is null?"Noch keine nächste Map gewählt.":$"Nextmap: [green]{_nextMap.Title}"); }
-    private bool StartVote(MapCategory? categoryRestriction=null,bool changeAtMapEnd=false)
+    private bool StartVote(MapCategory? categoryRestriction=null,bool changeAtMapEnd=false,bool fromRtv=false)
     {
         if(_voteActive)return false;HashSet<string> cool=_history.TakeLast(_config.MapVote.MapsInCooldown).ToHashSet();
         List<WorkshopMap> eligible=_workshopMaps.Where(x=>!IsCurrentWorkshopMap(x)&&(categoryRestriction is null||x.Category==categoryRestriction)).ToList();
@@ -1020,7 +1020,7 @@ public sealed partial class Plugin(ISwiftlyCore core) : BasePlugin(core)
         _voteCandidates=BuildBalancedVoteCandidates(pool);if(_voteCandidates.Count<2){Broadcast($"[red]Nicht genug {(categoryRestriction is null?string.Empty:CategoryLabel(categoryRestriction.Value)+"-")}Maps für einen Vote.");return false;}
         _voteNominatedIds.Clear();foreach(string id in _nominations.Values)if(_voteCandidates.Any(x=>x.Id.Equals(id,StringComparison.OrdinalIgnoreCase)))_voteNominatedIds.Add(id);_nominations.Clear();
         int duration=Math.Max(1,_config.MapVote.VoteDurationSeconds);
-        _voteChangesAtMapEnd=changeAtMapEnd;_voteActive=true;_voteEndsAtMs=Environment.TickCount64+duration*1000L;_votes.Clear();int serial=++_voteSerial;
+        voteFromRtv=fromRtv;_voteChangesAtMapEnd=changeAtMapEnd;_voteActive=true;_voteEndsAtMs=Environment.TickCount64+duration*1000L;_votes.Clear();int serial=++_voteSerial;
         string scope=categoryRestriction is null?"Surf und KZ sind im Menü getrennt.":$"Es werden ausschließlich {CategoryLabel(categoryRestriction.Value)}-Maps vorgeschlagen.";
         Broadcast($"[gold]{(changeAtMapEnd?"Automatischer End-of-Map-Vote":"Mapvote")} gestartet ({duration}s)! {scope} Nutze !revote <Nummer>.");
         foreach(IPlayer p in Core.PlayerManager.GetAllValidPlayers().Where(x=>!x.IsFakeClient))
@@ -1059,23 +1059,24 @@ public sealed partial class Plugin(ISwiftlyCore core) : BasePlugin(core)
     }
     private void FinishVote()
     {
-        bool changeAtMapEnd=_voteChangesAtMapEnd;_voteChangesAtMapEnd=false;_voteActive=false;_voteEndsAtMs=0;
+        bool rtv=voteFromRtv;voteFromRtv=false;bool changeAtMapEnd=_voteChangesAtMapEnd;_voteChangesAtMapEnd=false;_voteActive=false;_voteEndsAtMs=0;
         List<(WorkshopMap Map,int Votes)> results=_voteCandidates.Select(map=>(map,_votes.Values.Count(id=>id.Equals(map.Id,StringComparison.OrdinalIgnoreCase)))).ToList();
         int topVotes=results.Count==0?0:results.Max(x=>x.Votes);List<(WorkshopMap Map,int Votes)> tied=results.Where(x=>x.Votes==topVotes).ToList();
         List<(WorkshopMap Map,int Votes)> nominatedTied=tied.Where(x=>_voteNominatedIds.Contains(x.Map.Id)).ToList();if(nominatedTied.Count>0)tied=nominatedTied;
         _nextMap=tied.Count==0?null:tied[Random.Shared.Next(tied.Count)].Map;if(_nextMap is null)return;
         Core.Logger.LogInformation("[LPLK_Surf] Mapvote beendet: Gewinner={Title} ({Id}), Stimmen={Votes}, Kandidaten={Candidates}",_nextMap.Title,_nextMap.Id,topVotes,string.Join(", ",results.Select(x=>$"{x.Map.Title}({x.Map.Id})={x.Votes}")));
-        if(changeAtMapEnd){Broadcast($"Vote gewonnen: [green]{_nextMap.Title}[default] mit {topVotes} Stimme(n). Wechsel erfolgt am Mapende.");return;}Broadcast($"Vote gewonnen: [green]{_nextMap.Title}[default] mit {topVotes} Stimme(n).");WorkshopMap target=_nextMap;ScheduleMapChange(target,_config.MapVote.ChangeDelaySeconds);
+        if(changeAtMapEnd){Broadcast($"Vote gewonnen: [green]{_nextMap.Title}[default] mit {topVotes} Stimme(n). Wechsel erfolgt am Mapende.");return;}Broadcast($"Vote gewonnen: [green]{_nextMap.Title}[default] mit {topVotes} Stimme(n).");WorkshopMap target=_nextMap;ScheduleMapChange(target,_config.MapVote.ChangeDelaySeconds,rtv);
     }
 
-    private void ScheduleMapChange(WorkshopMap map,int delaySeconds)
+    private void ScheduleMapChange(WorkshopMap map,int delaySeconds,bool rtv=false)
     {
         if(_mapChangeScheduled){Core.Logger.LogDebug("[LPLK_Surf] Mapwechsel bereits geplant. Ziel={Title} ({Id}), Versuch={Attempt}",map.Title,map.Id,_mapChangeAttempt);return;}
         _mapChangeScheduled=true;_mapChangeAttempt=0;_mapChangeOriginMapName=CurrentMap();_mapChangeOriginWorkshopId=CurrentWorkshopIdForComparison();
-        int delay=Math.Max(0,delaySeconds);
+        rtvCountdown.Reset();if(rtv)rtvCountdown.Prepare(map.Id,delaySeconds);
+        int delay=rtv?rtvCountdown.DelaySeconds:Math.Max(0,delaySeconds);
         Broadcast($"[gold]Mapwechsel zu [green]{map.Title}[default] in {delay}s.");
         Core.Logger.LogInformation("[LPLK_Surf] Mapwechsel geplant: {Title} ({Id}) in {Delay}s. Ausgangsmap={OriginMap}, Workshop={OriginWorkshop}",map.Title,map.Id,delay,_mapChangeOriginMapName,_mapChangeOriginWorkshopId);
-        Later(delay,()=>IssueWorkshopMapChange(map));
+        Later(rtv?0:delay,()=>IssueWorkshopMapChange(map));
     }
 
     private void IssueWorkshopMapChange(WorkshopMap map)
@@ -1090,9 +1091,11 @@ public sealed partial class Plugin(ISwiftlyCore core) : BasePlugin(core)
             bool localReady=_config.MapVote.RequireVpkFile&&_workshopMaps.Any(m=>m.Id==map.Id);
             if(!workshopDownloads.PrepareMap(map.Id,Environment.TickCount64,localReady))
             {
+                if(rtvCountdown.Running){rtvCountdown.Pause();Core.PlayerManager.SendLplkMessage(MessageType.Center,"Mapwechsel wartet auf die Bereitschaft der Karte.");}
                 Later(2,()=>IssueWorkshopMapChange(map));
                 return;
             }
+            if(AwaitRtvCountdown(map,Environment.TickCount64)){Later(0.5f,()=>IssueWorkshopMapChange(map));return;}
             _mapChangeAttempt++;_pendingWorkshopId=map.Id;
             if(_config.MapVote.SetNextLevelBeforeWorkshopChange&&IsSafeMapToken(map.SourceFolder))
                 ExecuteEngineCommand($"nextlevel {map.SourceFolder}","nextlevel");

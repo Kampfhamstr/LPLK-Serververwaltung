@@ -81,7 +81,7 @@ public sealed partial class Plugin
         {
             var legal=Eligible().ToDictionary(m=>m.Id);var choice=directVotes.Values.Where(legal.ContainsKey).GroupBy(x=>x).OrderByDescending(g=>g.Count()).FirstOrDefault();
             if(choice is not null&&choice.Count()>=MapPolicy.RequiredRtv(ids.Count,settings.DirectVotemapPercent))
-            {nextMap=legal[choice.Key];AuditDirectResult(nextMap,MapPolicy.RequiredRtv(ids.Count,settings.DirectVotemapPercent),ids,legal);directVotes.Clear();lunacyDirectVote=true;lunacyRoundEnded=false;if(!BeginLunacyVote(nextMap,true))CompleteSelectedVote();}
+            {rtvSelectedMapId=null;nextMap=legal[choice.Key];AuditDirectResult(nextMap,MapPolicy.RequiredRtv(ids.Count,settings.DirectVotemapPercent),ids,legal);directVotes.Clear();lunacyDirectVote=true;lunacyRoundEnded=false;if(!BeginLunacyVote(nextMap,true))CompleteSelectedVote();}
         }
         if(settings.EndOfMapVote&&!warmup&&RemainingSeconds() is {} seconds)
         {
@@ -164,7 +164,7 @@ public sealed partial class Plugin
         if(map is null){ctx.ReplyLplk("[LPLK] setnextmap <eindeutige Map oder ID>");return;}
         Audit("admin_next_map",new {actor=Actor(ctx.Sender),mapId=map.Id,mapName=map.Name});CancelVote();
         if(idleTransition)CompleteAutomaticJournal("Durch administrative nächste Map ersetzt");
-        pending=null;idleTransition=false;probeId=probeOrigin=null;changeAtRoundEnd=false;
+        ResetRtvCountdown();pending=null;idleTransition=false;probeId=probeOrigin=null;changeAtRoundEnd=false;
         nextMap=map;adminNextMapId=map.Id;endVoteStarted=true;
         if(matchEnded)Schedule(map,settings.MatchEndDelaySeconds,adminSource:"admin_next_map");
         ctx.ReplyLplk("[LPLK] Nächste Map: "+map.Name);

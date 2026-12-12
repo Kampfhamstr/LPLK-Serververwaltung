@@ -1,5 +1,5 @@
 {
-  "tag": "statistics-0.3.2-weapons-0.2.15",
+  "tag": "rtv-countdown-maps-0.4.39-surf-0.1.15",
   "versions": {
     "AddonsManager": "2.0.3-lplk.8",
     "LPLK_Admin": "0.11.14",
@@ -11,12 +11,12 @@
     "LPLK_Demos": "0.2.6",
     "LPLK_Economy": "0.12.18",
     "LPLK_Fluch": "0.1.11",
-    "LPLK_Maps": "0.4.38",
+    "LPLK_Maps": "0.4.39",
     "LPLK_NadeEffects": "0.1.11",
     "LPLK_Parachute": "0.1.14",
     "LPLK_Sounds": "0.1.18",
     "LPLK_Statistics": "0.3.2",
-    "LPLK_Surf": "0.1.14",
+    "LPLK_Surf": "0.1.15",
     "LPLK_Teams": "0.2.17",
     "LPLK_ThirdPerson": "0.1.11",
     "LPLK_Weapons": "0.2.15",
@@ -175,15 +175,15 @@
     },
     {
       "name": "LPLK_Maps.zip",
-      "path": "outputs/lunacy-delay-verified/LPLK_Maps.zip",
-      "sha256": "8c1f22c219ac64313ffc673901931c8d61c0df34555bab5a57e403f3c777fece",
-      "bytes": 235279
+      "path": "Addons/LPLK_Maps/Build/LPLK_Maps.zip",
+      "sha256": "2ce617c40dff6229f5e3cf0951039217eae7a8f6d40a26054b061e83c9493e5a",
+      "bytes": 238140
     },
     {
       "name": "LPLK_Surf.zip",
-      "path": "outputs/write-windows-verified/LPLK_Surf.zip",
-      "sha256": "32b153f3144a97589c0a6e12b4491115ae01136a42e47995e06927b0dde12274",
-      "bytes": 2967912
+      "path": "Addons/LPLK_Surf/Build/LPLK_Surf.zip",
+      "sha256": "8151c142c51a34bf8e3d4d027b250cdf1c31a5ae94f22bead941aafae83397d3",
+      "bytes": 2970565
     }
   ],
   "compiledSources": {
@@ -430,7 +430,8 @@
       "Addons/LPLK_Maps/Rohskripte/MapAudit.cs": "fd8064c7eb298f1fe99f278fc54c269a828b5c75c07dbec932a8fc68bc9d6f6e",
       "Addons/LPLK_Maps/Rohskripte/MapAuditJournal.cs": "f06d8724abc445295bb4e99a74cf27bed754c8ae2053be11bc907c31f1406df5",
       "Addons/LPLK_Maps/Rohskripte/MapCatalog.cs": "5585de3187509aacc4a8b9b1139e1d19ec70713f8a01c29578eb464a7bfe6172",
-      "Addons/LPLK_Maps/Rohskripte/MapParity.cs": "37fd56bb34c1701f481f9a0c2400f318a5a42735f9086b0ca97a343f11c9e4ef",
+      "Addons/LPLK_Maps/Rohskripte/MapChangeCountdown.cs": "998bf1501e2e0784ef8ec19dcefc430b354a0259064da3b4e6c4fa2270f14de3",
+      "Addons/LPLK_Maps/Rohskripte/MapParity.cs": "781dd2d075a0fe7f2b003adbd20fa2a1baa1811a8607be977d892f91cd852195",
       "Addons/LPLK_Maps/Rohskripte/MapParityPolicy.cs": "f46ceda78b49d62092180e69ca45d01365362d865165c4d6fd1ca89c495ee44e",
       "Addons/LPLK_Maps/Rohskripte/MapParityProbe.cs": "21fe0bfe16275467430be30ccce3c80f54e63bfa9349f5b4023b9770541b868c",
       "Addons/LPLK_Maps/Rohskripte/MapPolicy.cs": "6122cbc843101fde59b4bbb6e7e81b4a8d509fd6957eec1ed100564424cf1129",
@@ -440,7 +441,8 @@
       "Addons/LPLK_Maps/Rohskripte/NewMapMarkers.cs": "02ba6e3dfc7c1b16afefde5449340231092a7d0d7fa0264575af73d59b5a1565",
       "Addons/LPLK_Maps/Rohskripte/NominationPersistence.cs": "2ef4b46c5b6ac8d761e4ebe17a516d8b7f33d4ca340fd3c98c08d21a95a0ed6d",
       "Addons/LPLK_Maps/Rohskripte/NominationState.cs": "3aeca26fbf029a530d14db2473a1aeb58ba19698b85234b9827f0cc9c8835885",
-      "Addons/LPLK_Maps/Rohskripte/Plugin.cs": "a819dcf819a6a23fd5cbb93e91868389074edcdd3ff5267112c3a53ee26f4eab",
+      "Addons/LPLK_Maps/Rohskripte/Plugin.cs": "e7e926530d9a9a01f33822673562bf74bfef3cfe7d546426369e55823610add7",
+      "Addons/LPLK_Maps/Rohskripte/RtvCountdown.cs": "c0a1030986ab6ea8ad14bbdbbd930c29a384b9ccfddcfad7dd4835be83b51076",
       "Addons/LPLK_Maps/Rohskripte/VpkMaps.cs": "24f264e075cd0a1dba058e03883d5916908f6f62f8cc46f1ce7c3d57958225fd",
       "Addons/LPLK_Maps/Rohskripte/WorkshopCollections.cs": "f21ad979270ca9daa9826727945de54a6578e4ec624931c4b1bca371668b84ad",
       "Addons/LPLK_Maps/Rohskripte/WorkshopDetails.cs": "dd01c2f12cd13b4444558e3a13e14b90a8a5d64e1e2be84bd2324dfb8a6dd7cc",
@@ -459,7 +461,7 @@
       "Addons/_Gemeinsam/RoundData.cs": "3d1672d2930dbc49f7991902f14af27ccbb56dc269446e33deec08537304cec2",
       "Addons/_Gemeinsam/RoundFileStore.cs": "61a770a4e31853f4494055fc1ea7643fba4b64026367277f144cfcd04f25b87e",
       "Addons/_Gemeinsam/RoundWriteWindow.cs": "373688d3888572a86066491f96ca8b997f01bec1061dfe0d822217cc44863720",
-      "Addons/LPLK_Maps/Rohskripte/LPLK_Maps.csproj": "b060dc120f9d76a6fe7c3cba26460695c5f617b16d6d32ccaa4b7a4ddb6ec1b4"
+      "Addons/LPLK_Maps/Rohskripte/LPLK_Maps.csproj": "a7533caadaf50f6587b7041379c82b8483c8cd4ac32dfb199650509968d558da"
     },
     "LPLK_NadeEffects": {
       "Addons/LPLK_NadeEffects/Rohskripte/Administration.cs": "2201c246693f843d64239b1110d2100fb338c38048da05172cf8c0d7506aab59",
@@ -548,12 +550,13 @@
     },
     "LPLK_Surf": {
       "Addons/LPLK_Surf/Rohskripte/CommandRegistration.cs": "53f29d57ca4d64e760a66bd615a501cf8582fdae130f583220f72bcf54afbb25",
-      "Addons/LPLK_Surf/Rohskripte/ExtraWorkshopMapsPlugin.cs": "86b72abb47cb15e907151dd9ca637f028c9238263c4050df9ffcff10b602e562",
+      "Addons/LPLK_Surf/Rohskripte/ExtraWorkshopMapsPlugin.cs": "3925b76a4de017a52c0c05c2c0a1551eb040abb3b0ef567d9c966f19cb0ec43f",
       "Addons/LPLK_Surf/Rohskripte/Features.cs": "d807486484308452ef178df136f656a0e192815631ae113115a1a68e403207cb",
       "Addons/LPLK_Surf/Rohskripte/IntegralInt32Converter.cs": "02e95816c0c49196be3da54af4bab36834f051a04f0df6dcae0f53b5fa7dff0c",
-      "Addons/LPLK_Surf/Rohskripte/Lifecycle.cs": "ab6f79803e960d2ffe891c3ccaa4d0f68b5e8911546cf6d52a4e3aec577806f4",
+      "Addons/LPLK_Surf/Rohskripte/Lifecycle.cs": "d310c0e7f63450182d2fabdadd8d97a5d57f7b7e60c225abaeba91788b940ea1",
       "Addons/LPLK_Surf/Rohskripte/MemoryRecords.cs": "897da7946388123baaabb716a88f1602ad0dd501bdcae400f82efa6bbb6f3004",
-      "Addons/LPLK_Surf/Rohskripte/Plugin.cs": "15e0f41780285d6b5efaa59489fc3ee3a0fdba73a70456a7dafafe0254b24c8b",
+      "Addons/LPLK_Surf/Rohskripte/Plugin.cs": "7d11e9365ea63ead410af1b12b07a19d02b655d98b3988ebcee1dd323bbd2273",
+      "Addons/LPLK_Surf/Rohskripte/RtvCountdown.cs": "025a6aac059a627d379480777dbf41abf74da3cedd8f1d923093a38da207896f",
       "Addons/LPLK_Surf/Rohskripte/StorageWorker.cs": "8c187c0c61c623b572d5c00552a52b8de27029ad408b8fb2da1783411ce584cf",
       "Addons/_Gemeinsam/ModuleSupport.cs": "a08dbd4e09d3f81bc23e761949d092c206d48e13c3fb718542efaa32dd108497",
       "Addons/_Gemeinsam/CompactMenu.cs": "79feb9adf82dc121ede9d851dbef234f8a1c871459c4f002a226b1632a98883e",
@@ -565,12 +568,13 @@
       "Addons/LPLK_Maps/Rohskripte/WorkshopMaintenance.cs": "95cd7b057f409cf69dc3627347433cff8995346795f1c628893e3d9e0e616d87",
       "Addons/LPLK_Maps/Rohskripte/WorkshopMaintenanceBackend.cs": "009af7386fe9bda457ad3d31948ca80e7766d5f7423b58bb0111bb426426d0ae",
       "Addons/LPLK_Maps/Rohskripte/VpkMaps.cs": "24f264e075cd0a1dba058e03883d5916908f6f62f8cc46f1ce7c3d57958225fd",
+      "Addons/LPLK_Maps/Rohskripte/MapChangeCountdown.cs": "998bf1501e2e0784ef8ec19dcefc430b354a0259064da3b4e6c4fa2270f14de3",
       "Addons/_Gemeinsam/ChatTheme.cs": "b2cbf26e0e63559c7a1535487946535be7c9ffb09322bb2b683afce6f6f71497",
       "Addons/_Gemeinsam/DeferredJson.cs": "f0098d02220b2e6b85349eb2c155c0e2b4be02041274624ebdc3d74dddb0e043",
       "Addons/_Gemeinsam/RoundData.cs": "3d1672d2930dbc49f7991902f14af27ccbb56dc269446e33deec08537304cec2",
       "Addons/_Gemeinsam/RoundFileStore.cs": "61a770a4e31853f4494055fc1ea7643fba4b64026367277f144cfcd04f25b87e",
       "Addons/_Gemeinsam/RoundWriteWindow.cs": "373688d3888572a86066491f96ca8b997f01bec1061dfe0d822217cc44863720",
-      "Addons/LPLK_Surf/Rohskripte/LPLK_Surf.csproj": "0fea9fd3398003c549107d966b1b88f79488eb83a3f5362d20ccd31e13b65522"
+      "Addons/LPLK_Surf/Rohskripte/LPLK_Surf.csproj": "acabd86171e7f064f01f178a0c319dfdfa6bb12fb93f3d05169743e0ebe5bf18"
     },
     "LPLK_Teams": {
       "Addons/LPLK_Teams/Rohskripte/Administration.cs": "e2caeb5eec1f5be6fa978f760e0e0ac2c6fe4a658491b6b12134d35b2c13ee88",
@@ -739,15 +743,15 @@
     }
   },
   "validation": {
-    "statisticsDemos": 264,
-    "pistolVote": 74,
-    "weaponsCombat": 327,
-    "clientAcceptancePending": true,
+    "mapParity": 362,
+    "apiCompatibility": 451,
+    "surfCountdown": 33,
+    "surfStartup": 19,
     "nativeServers": 7,
-    "statisticsInstances": 7,
-    "weaponsInstances": 6,
-    "knownLegacyHarnessFailure": "WeaponsMaintenanceChecks expects configuration polling; current policy is load/reload only",
-    "pvpIncrementAndSteamGcComparisonPending": true
+    "actualMapsTransition": true,
+    "alertElapsedMs": 3000,
+    "clientAcceptancePending": true,
+    "legacyFixtureFailure": "Full MapsCompatibilityChecks: fixture lacks GameFilesDirectory"
   },
   "shippedProjectHashes": {
     "AddonsManager": "370c643f33f7034153f94ca5df8c7ca126f81268f350d7e6b55829ea41b45f01",
@@ -760,12 +764,12 @@
     "LPLK_Demos": "f1f11329ef3159a0c7c0ebb83db712415bdda9c1b2ae1a9041d75975c48dd41e",
     "LPLK_Economy": "bbb468319a7c2b3eecdda8a235a11ce764e14e368ae3b95d470cd12d0ee3b4a0",
     "LPLK_Fluch": "6aa98287121fe23cd9e4604a39477dcfc10169f71618752710bb961eb8e14dc2",
-    "LPLK_Maps": "b060dc120f9d76a6fe7c3cba26460695c5f617b16d6d32ccaa4b7a4ddb6ec1b4",
+    "LPLK_Maps": "a7533caadaf50f6587b7041379c82b8483c8cd4ac32dfb199650509968d558da",
     "LPLK_NadeEffects": "b4ee88dc917b1a4664ce702e66bf08c5fc33e3e201e622bfd9b5915c1c2116cd",
     "LPLK_Parachute": "3bfef9e74abd3386d4c0a4dd16a5ccd9e71c0251796d72200e70e79a9aab9797",
     "LPLK_Sounds": "6f5d5887f420bd47925c6e387cd1ea89edb0da729559229812654370390719f7",
     "LPLK_Statistics": "5a6be5d723eb76a0c5c9e411d3012c0c4bfa934bee15b4f585545a310d453221",
-    "LPLK_Surf": "0fea9fd3398003c549107d966b1b88f79488eb83a3f5362d20ccd31e13b65522",
+    "LPLK_Surf": "acabd86171e7f064f01f178a0c319dfdfa6bb12fb93f3d05169743e0ebe5bf18",
     "LPLK_Teams": "b3161c72b3ed35c786b61a6693143e30060e46e1870bd05dd92c46abd8c56957",
     "LPLK_ThirdPerson": "a3b7cd7065b9c23ab908d9507be099c14631b7c2af9d99eae68d3427369d705d",
     "LPLK_Weapons": "7d9c25ba622945fca7d37faf8cb78534d3e0edaaa7220cda7ea057d8e1870d97",
