@@ -1,3 +1,5 @@
+Aktuell: [Botabstimmung für 1–4 Spieler](docs/BOTABSTIMMUNG.md) – Teams 0.2.18.
+
 Aktuell: [RTV-Countdown mit Drei-Sekunden-Alert](docs/RTV-COUNTDOWN.md) – Maps 0.4.39 und Surf 0.1.15.
 
 Aktuell: [Original-StatTrak und Pistolenrunde](docs/ORIGINAL-STATTRAK.md) – Statistics 0.3.2 und Weapons 0.2.15; Pakete und Prüfgrenzen in der Anleitung.

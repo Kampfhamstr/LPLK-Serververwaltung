@@ -1,5 +1,5 @@
 {
-  "tag": "rtv-countdown-maps-0.4.39-surf-0.1.15",
+  "tag": "teams-0.2.18-manual-botvote",
   "versions": {
     "AddonsManager": "2.0.3-lplk.8",
     "LPLK_Admin": "0.11.14",
@@ -17,7 +17,7 @@
     "LPLK_Sounds": "0.1.18",
     "LPLK_Statistics": "0.3.2",
     "LPLK_Surf": "0.1.15",
-    "LPLK_Teams": "0.2.17",
+    "LPLK_Teams": "0.2.18",
     "LPLK_ThirdPerson": "0.1.11",
     "LPLK_Weapons": "0.2.15",
     "LPLK_Whitelist": "0.2.14",
@@ -134,8 +134,8 @@
     {
       "name": "LPLK_Teams.zip",
       "path": "Addons/LPLK_Teams/Build/LPLK_Teams.zip",
-      "sha256": "68999da8df7d67d2c88be9c33853e934d78aedb1c758a2b1625ea2a883ca5659",
-      "bytes": 111943
+      "sha256": "59b7769bec2b46bf2d03e4d6e7e108cd497f5efc4a509b9d262e1c63ef15baad",
+      "bytes": 118383
     },
     {
       "name": "LPLK_LambdaSounds.zip",
@@ -577,26 +577,27 @@
       "Addons/LPLK_Surf/Rohskripte/LPLK_Surf.csproj": "acabd86171e7f064f01f178a0c319dfdfa6bb12fb93f3d05169743e0ebe5bf18"
     },
     "LPLK_Teams": {
-      "Addons/LPLK_Teams/Rohskripte/Administration.cs": "e2caeb5eec1f5be6fa978f760e0e0ac2c6fe4a658491b6b12134d35b2c13ee88",
+      "Addons/LPLK_Teams/Rohskripte/Administration.cs": "37a7607c186209300ba79160321c10286564da0278bcb6ab78804a4e37587bc7",
       "Addons/LPLK_Teams/Rohskripte/BotPopulation.cs": "f53b6ebea31b840e7a99e2d6163e22a516d5e8a2359677f27f2d85ad53af3cb5",
-      "Addons/LPLK_Teams/Rohskripte/BotVotePlugin.cs": "1a22c824c78c90c313571805c7052de020ad716ccf7a0b87dbb2aa94d0124db4",
+      "Addons/LPLK_Teams/Rohskripte/BotVotePlugin.cs": "5e1a1731a0741bfd6468b277f9a87d4fa575a3fe71e9f5b227437ecfe0d817c3",
       "Addons/LPLK_Teams/Rohskripte/GameRulesLifecycle.cs": "56b182820883a4c74c1cafda548957028a311e67b854b0000b98b11c7d6276e9",
-      "Addons/LPLK_Teams/Rohskripte/LPLK_Teams.csproj": "b3161c72b3ed35c786b61a6693143e30060e46e1870bd05dd92c46abd8c56957",
       "Addons/LPLK_Teams/Rohskripte/LegacyProfile.cs": "79d956c97366741c9c59aea55f82e375cbae32a59690882f60f8c997cc27f69b",
       "Addons/LPLK_Teams/Rohskripte/PlayerActions.cs": "4a54136394961df194be52e3673fe193d5af024025b58a0f92f8788a6bd59f6d",
-      "Addons/LPLK_Teams/Rohskripte/Plugin.cs": "355d462128ce76982afdb4e2f13c3aca43a4f5262d605fc7d2afc8f5df393298",
+      "Addons/LPLK_Teams/Rohskripte/Plugin.cs": "1e4d8af8aa64a81fe3c257e93ec255703a13d2995286f97ee086953237cb7356",
       "Addons/LPLK_Teams/Rohskripte/ReconnectTeams.cs": "56f5e04c51a3b3b6e4e2a9f5e52436cca9d5923225363d15a369dfe382e446dd",
       "Addons/LPLK_Teams/Rohskripte/ReconnectTeamsPlugin.cs": "b6a96ed7bb5d2c8717838c17a7bc73cc7c18a9734023cc7db1d48ef19d3bdfd2",
       "Addons/LPLK_Teams/Rohskripte/TeamPolicy.cs": "104e8e2454d9d3123a56aa27f309cd5f497ae180ca56b38a7691a74f5b0d1d97",
-      "Addons/LPLK_Teams/Rohskripte/TwoPlayerBotVote.cs": "9eff51d4e727145498043db5bbc8b353456ea524fc26463af75c542de4b7b065",
-      "Addons/_Gemeinsam/AdminActionPolicy.cs": "03727057ec8915f6fc693c9c1203c82a04b8dfa60044ceb023622d4f4c90b928",
-      "Addons/_Gemeinsam/ChatTheme.cs": "b2cbf26e0e63559c7a1535487946535be7c9ffb09322bb2b683afce6f6f71497",
-      "Addons/_Gemeinsam/CompactMenu.cs": "79feb9adf82dc121ede9d851dbef234f8a1c871459c4f002a226b1632a98883e",
-      "Addons/_Gemeinsam/DeferredJson.cs": "f0098d02220b2e6b85349eb2c155c0e2b4be02041274624ebdc3d74dddb0e043",
+      "Addons/LPLK_Teams/Rohskripte/TwoPlayerBotVote.cs": "26abc95c7bcca75cab8738cbe80185e62272406c33f2da46b3408b89fd4a4d1f",
       "Addons/_Gemeinsam/ModuleSupport.cs": "a08dbd4e09d3f81bc23e761949d092c206d48e13c3fb718542efaa32dd108497",
+      "Addons/_Gemeinsam/AdminActionPolicy.cs": "03727057ec8915f6fc693c9c1203c82a04b8dfa60044ceb023622d4f4c90b928",
+      "Addons/_Gemeinsam/CompactMenu.cs": "79feb9adf82dc121ede9d851dbef234f8a1c871459c4f002a226b1632a98883e",
+      "Addons/_Gemeinsam/WatchedSettings.cs": "7f73bce8ef899c76dc52624d4c3f00a8885149a83d696a60d27b3d1bb94e60bf",
+      "Addons/_Gemeinsam/ChatTheme.cs": "b2cbf26e0e63559c7a1535487946535be7c9ffb09322bb2b683afce6f6f71497",
+      "Addons/_Gemeinsam/DeferredJson.cs": "f0098d02220b2e6b85349eb2c155c0e2b4be02041274624ebdc3d74dddb0e043",
       "Addons/_Gemeinsam/RoundData.cs": "3d1672d2930dbc49f7991902f14af27ccbb56dc269446e33deec08537304cec2",
       "Addons/_Gemeinsam/RoundFileStore.cs": "61a770a4e31853f4494055fc1ea7643fba4b64026367277f144cfcd04f25b87e",
-      "Addons/_Gemeinsam/WatchedSettings.cs": "7f73bce8ef899c76dc52624d4c3f00a8885149a83d696a60d27b3d1bb94e60bf"
+      "Addons/_Gemeinsam/RoundWriteWindow.cs": "373688d3888572a86066491f96ca8b997f01bec1061dfe0d822217cc44863720",
+      "Addons/LPLK_Teams/Rohskripte/LPLK_Teams.csproj": "b92c5075225120a68dcb0bc34cab0ce302e6ea4aeef8256bbe4e5e1193442074"
     },
     "LPLK_ThirdPerson": {
       "Addons/LPLK_ThirdPerson/Rohskripte/Administration.cs": "3430e8929516b9ba7ca9246bc3a24fb28683fab48df4a1886e0fc2f9ed36c0cd",
@@ -743,15 +744,11 @@
     }
   },
   "validation": {
-    "mapParity": 362,
-    "apiCompatibility": 451,
-    "surfCountdown": 33,
-    "surfStartup": 19,
-    "nativeServers": 7,
-    "actualMapsTransition": true,
-    "alertElapsedMs": 3000,
-    "clientAcceptancePending": true,
-    "legacyFixtureFailure": "Full MapsCompatibilityChecks: fixture lacks GameFilesDirectory"
+    "teamPolicy": 198,
+    "botVoteMenus": 65,
+    "commandFixtures": 15,
+    "nativeServers": 3,
+    "clientAcceptancePending": true
   },
   "shippedProjectHashes": {
     "AddonsManager": "370c643f33f7034153f94ca5df8c7ca126f81268f350d7e6b55829ea41b45f01",
@@ -770,7 +767,7 @@
     "LPLK_Sounds": "6f5d5887f420bd47925c6e387cd1ea89edb0da729559229812654370390719f7",
     "LPLK_Statistics": "5a6be5d723eb76a0c5c9e411d3012c0c4bfa934bee15b4f585545a310d453221",
     "LPLK_Surf": "acabd86171e7f064f01f178a0c319dfdfa6bb12fb93f3d05169743e0ebe5bf18",
-    "LPLK_Teams": "b3161c72b3ed35c786b61a6693143e30060e46e1870bd05dd92c46abd8c56957",
+    "LPLK_Teams": "b92c5075225120a68dcb0bc34cab0ce302e6ea4aeef8256bbe4e5e1193442074",
     "LPLK_ThirdPerson": "a3b7cd7065b9c23ab908d9507be099c14631b7c2af9d99eae68d3427369d705d",
     "LPLK_Weapons": "7d9c25ba622945fca7d37faf8cb78534d3e0edaaa7220cda7ea057d8e1870d97",
     "LPLK_Whitelist": "44fa3afcbd4ad9968e2a303166d919fad719ff8b102702a1f17707b9f0d1da93",

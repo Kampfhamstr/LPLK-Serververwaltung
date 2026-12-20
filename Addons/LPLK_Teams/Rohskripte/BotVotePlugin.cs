@@ -40,6 +40,43 @@ public sealed partial class Plugin
   var all=Core.PlayerManager.GetAllPlayers().Where(p=>p.IsValid&&!p.IsFakeClient).ToArray();
   return all.Length==2&&all.All(botVoteEligibility)?all:[];
  }
+ private IPlayer[] ManualBotVotePlayers()
+ {
+  var players=Core.PlayerManager.GetAllPlayers().Where(botVoteEligibility).ToArray();
+  return players.Length is >=1 and <=4?players:[];
+ }
+ private IPlayer[] CurrentBotVoters()=>botVote.Manual?ManualBotVotePlayers():BotVotePlayers();
+ private void StartManualBotVote(IPlayer actor,BotVoteSession? expectedSession,bool admin)
+ {
+  if(!loaded||!actor.IsValid||actor.IsFakeClient||!actor.IsAuthorized)return;
+  if(admin&&!module.CanAdmin(actor))return;
+  if(mapRuntimeUnloading||!botVoteStateReady||botVoteError is not null||expectedSession is null||botVoteSession!=expectedSession)
+  {actor.SendLplkChat("[LPLK] Botabstimmung noch nicht bereit oder Map gewechselt. Bitte erneut öffnen.");return;}
+  if(!settings.TwoPlayerBotVoteEnabled||settings.BotFillSlots<=0)
+  {actor.SendLplkChat("[LPLK] Botverwaltung oder Botabstimmungen sind ausgeschaltet.");return;}
+  if(botVote.Suppressed){actor.SendLplkChat("[LPLK] Bots sind für diese Map bereits ausgeschaltet.");return;}
+  if(botVote.Active)
+  {if(CurrentBotVoters().Any(p=>Key(p)==Key(actor)))OpenBotVote(actor);else actor.SendLplkChat("[LPLK] Eine Botabstimmung läuft bereits.");return;}
+  if(MapSelectionActive()){actor.SendLplkChat("[LPLK] Bitte die laufende Mapauswahl abwarten.");return;}
+  var players=ManualBotVotePlayers();
+  if(players.Length==0){actor.SendLplkChat("[LPLK] Dafür müssen 1 bis 4 menschliche Spieler in T/CT sein. Zuschauer stimmen nicht mit.");return;}
+  if(!admin&&!players.Any(p=>Key(p)==Key(actor))){actor.SendLplkChat("[LPLK] Zum Starten bitte T oder CT beitreten.");return;}
+  if(!botVote.StartManual(players.Select(p=>p.SteamID),Now))return;
+  CloseBotVoteMenus();
+  Core.PlayerManager.SendLplkChat($"[LPLK] Botabstimmung gestartet: Bots bis Mapende ausschalten? Alle {players.Length} Teilnehmer müssen innerhalb von 30 Sekunden Ja wählen. !botvote öffnet das Menü.");
+  foreach(var player in players)OpenBotVote(player);
+  if(admin)NotifyBotVoteAdmins(actor,players.Length);
+  Core.Logger.LogInformation("LPLK_Teams: {Kind} {Actor} startet Botabstimmung für {Count} Spieler",admin?"Admin":"Spieler",actor.SteamID,players.Length);
+ }
+ private void NotifyBotVoteAdmins(IPlayer actor,int count)
+ {
+  string name=new string(ChatTheme.Plain(actor.Name??actor.SteamID.ToString()).Where(c=>!char.IsControl(c)).Take(72).ToArray()).Trim();
+  foreach(var recipient in Core.PlayerManager.GetAllPlayers())
+  {
+   try{if(recipient.SteamID!=actor.SteamID&&module.CanAdmin(recipient))recipient.SendChat($"[red][LPLK Admin] {name}[white] · Botabstimmung für {count} Spieler gestartet[default]");}
+   catch(Exception error){Core.Logger.LogDebug(error,"Botabstimmungs-Hinweis konnte nicht gesendet werden.");}
+  }
+ }
  private bool MapSelectionActive()=>interfaces?.TryGetSharedInterface<IReadOnlyDictionary<string,Delegate>>("LPLK.Player.Maps.v1",out var api)==true&&api.TryGetValue("selectionActive",out var value)&&value is Func<bool> busy&&busy();
  private void LoadBotVote(BotVoteSession? session)
  {
@@ -72,7 +109,7 @@ public sealed partial class Plugin
  {
   if(!settings.TwoPlayerBotVoteEnabled||settings.BotFillSlots<=0||!botVoteStateReady||botVoteError is not null)
   {if(botVote.Active){botVote.Cancel();CompleteBotVote();}return;}
-  var players=BotVotePlayers();
+  var players=CurrentBotVoters();
   bool sameConnections=botVoteMenus.Values.All(m=>players.Any(p=>Key(p)==m.Key));
   if(botVote.Active)
   {
@@ -80,6 +117,7 @@ public sealed partial class Plugin
    if(botVote.Check(Now,players.Select(p=>p.SteamID)))CompleteBotVote();
    return;
   }
+  players=BotVotePlayers();
   string pair=string.Join(',',players.Select(p=>Key(p)).OrderBy(k=>k.Steam));
   if(players.Length!=2||pair!=botVotePair){botVotePair=pair;twoPlayersSince=Now;return;}
   if(botVote.Asked||botVote.Suppressed||Now-twoPlayersSince<10||MapSelectionActive())return;
@@ -92,16 +130,16 @@ public sealed partial class Plugin
  }
  private void OpenBotVote(IPlayer player)
  {
-  if(!botVote.Active||!BotVotePlayers().Any(p=>Key(p)==Key(player)))return;
-  var builder=Core.MenusAPI.CreateBuilder().SetPlayerFrozen(false).Design.SetMenuTitle(MenuColors.Heading("Bots bis Mapende ausschalten? · 2× Ja nötig")).Design.SetMaxVisibleItems(5);
-  var numbers=new MenuNumbers();var identity=Key(player);
+  if(!botVote.Active||!CurrentBotVoters().Any(p=>Key(p)==Key(player)))return;
+  var builder=Core.MenusAPI.CreateBuilder().SetPlayerFrozen(false).Design.SetMenuTitle(MenuColors.Heading($"Bots bis Mapende ausschalten? · {botVote.RequiredYes}× Ja nötig")).Design.SetMaxVisibleItems(5);
+  var numbers=new MenuNumbers();var identity=Key(player);long generation=botVote.Generation;
   foreach(bool yes in new[]{true,false})
   {
    var option=new ButtonMenuOption(numbers.Next(yes?"Ja · Bots für diese Map aus":"Nein · Bots behalten")){CloseAfterClick=false};
    GameThreadMenu.Bind(Core,option,player,()=>loaded,p=>
    {
-    var current=BotVotePlayers();
-    if(Key(p)!=identity||botVoteMenus.Values.Any(m=>!current.Any(x=>Key(x)==m.Key)))return;
+    var current=CurrentBotVoters();
+    if(botVote.Generation!=generation||MapSelectionActive()||Key(p)!=identity||botVoteMenus.Values.Any(m=>!current.Any(x=>Key(x)==m.Key)))return;
     if(!botVote.Cast(p.SteamID,yes,Now,current.Select(x=>x.SteamID)))return;
     if(botVoteMenus.TryGetValue(p.PlayerID,out var shown))Core.MenusAPI.CloseMenuForPlayer(p,shown.Menu);
     p.SendLplkChat(yes?"[LPLK] Ja-Stimme gespeichert.":"[LPLK] Nein-Stimme gespeichert.");
@@ -114,10 +152,10 @@ public sealed partial class Plugin
  private void CompleteBotVote()
  {
   CloseBotVoteMenus();SaveBotVote();nextBotCheck=0;
-  Core.PlayerManager.SendLplkChat(botVote.Suppressed?"[LPLK] Beide haben zugestimmt: Bots bleiben bis zum nächsten Mapwechsel aus.":"[LPLK] Keine gemeinsame Zustimmung: Die Bots bleiben eingeschaltet.");
+  Core.PlayerManager.SendLplkChat(botVote.Suppressed?"[LPLK] Alle haben zugestimmt: Bots bleiben bis zum nächsten Mapwechsel aus.":"[LPLK] Keine gemeinsame Zustimmung: Die Bots bleiben eingeschaltet.");
  }
  private void CloseBotVoteMenus(){foreach(var m in botVoteMenus.Values)if(m.Player.IsValid&&Key(m.Player)==m.Key)Core.MenusAPI.CloseMenuForPlayer(m.Player,m.Menu);botVoteMenus.Clear();}
- private object BotVoteStatus()=>new{enabled=settings.TwoPlayerBotVoteEnabled,ready=botVoteStateReady,active=botVote.Active,asked=botVote.Asked,suppressed=botVote.Suppressed,yes=botVote.Yes,seconds=botVote.Active?Math.Max(0,(int)Math.Ceiling(botVote.Deadline-Now)):0,result=botVote.Result,error=botVoteError,quota=Core.ConVar.Find<int>("bot_quota")?.Value,actualBots=Core.PlayerManager.GetAllPlayers().Count(IsPlayingBot)};
+ private object BotVoteStatus()=>new{enabled=settings.TwoPlayerBotVoteEnabled,ready=botVoteStateReady,active=botVote.Active,asked=botVote.Asked,suppressed=botVote.Suppressed,manual=botVote.Manual,manualStartSupported=true,minManualPlayers=1,maxManualPlayers=4,requiredYes=botVote.RequiredYes,yes=botVote.Yes,seconds=botVote.Active?Math.Max(0,(int)Math.Ceiling(botVote.Deadline-Now)):0,result=botVote.Result,error=botVoteError,quota=Core.ConVar.Find<int>("bot_quota")?.Value,actualBots=Core.PlayerManager.GetAllPlayers().Count(IsPlayingBot)};
  private void BotReloadProbe(ICommandContext ctx,string action)
  {
   if(ctx.IsSentByPlayer||ctx.Sender is not null||Core.PlayerManager.GetAllPlayers().Any(p=>p.IsValid&&!p.IsFakeClient)||MapSelectionActive())throw new InvalidOperationException("Leerer Testserver erforderlich.");
@@ -148,5 +186,5 @@ public sealed partial class Plugin
   ctx.ReplyLplk("LPLK_BOT_VOTE "+JsonSerializer.Serialize(BotVoteStatus()));
  }
  [Command("botvote")]
- public void BotVoteCommand(ICommandContext ctx){if(ctx.Sender is {} player){if(botVote.Active)OpenBotVote(player);else player.SendLplkChat(botVote.Suppressed?"[LPLK] Bots sind für diese Map ausgeschaltet.":"[LPLK] Zurzeit läuft keine Bot-Abstimmung.");}else if(ctx.Args is ["probe",var step])BotReloadProbe(ctx,step);else ctx.ReplyLplk("LPLK_BOT_VOTE "+JsonSerializer.Serialize(BotVoteStatus()));}
+ public void BotVoteCommand(ICommandContext ctx){if(ctx.Sender is {} player)StartManualBotVote(player,botVoteSession,false);else if(ctx.Args is ["probe",var step])BotReloadProbe(ctx,step);else ctx.ReplyLplk("LPLK_BOT_VOTE "+JsonSerializer.Serialize(BotVoteStatus()));}
 }

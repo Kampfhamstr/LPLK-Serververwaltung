@@ -16,9 +16,9 @@ public sealed partial class Plugin
     {
         if(c.Sender is {} p){OpenAdmin(p);return;}
         Refresh();WriteStatus();
-        c.Reply($"LPLK_WTJ {JsonSerializer.Serialize(new{version="0.2.17",enabled=settings.Enabled,matchEndProtection=settings.BlockWinningTeamDuringMatchEnd,selectedProtection=settings.BlockConfiguredSteamIdsFromWinningTeamDuringMatchEnd,selected=SelectionIds.Count(),winner=WinningJoinGuard,ready,effective=Effective,errors,reloadError,returnReady,returnError,returnPending=returnTeams.PendingCount})}");
-        c.Reply($"LPLK_BOTPOP {JsonSerializer.Serialize(new{version="0.2.17",humans=botHumans,desired=botDesired,actual=botActual,removalAttempts=botRemovalAttempts,quota=Core.ConVar.Find<int>("bot_quota")?.Value,mode=Core.ConVar.Find<string>("bot_quota_mode")?.Value,teamT=new{humans=botHumanT,bots=botT,targetBots=botTargetT},teamCt=new{humans=botHumanCt,bots=botCt,targetBots=botTargetCt},teamMoves=botTeamMoves,balanceState=botBalanceState})}");
-        c.ReplyLplk($"LPLK_Teams 0.2.17: enabled={settings.Enabled}; ready={ready}; bridgeReady={BridgeReady()}; CT={score?.Ct}; T={score?.T}; source={tracker.Source}; rounds={rounds}; threshold={TeamPolicy.Threshold(settings,rounds)}; selected={SelectionIds.Count()}; errors={errors}; reloadError={reloadError??"none"}");
+        c.Reply($"LPLK_WTJ {JsonSerializer.Serialize(new{version="0.2.18",enabled=settings.Enabled,matchEndProtection=settings.BlockWinningTeamDuringMatchEnd,selectedProtection=settings.BlockConfiguredSteamIdsFromWinningTeamDuringMatchEnd,selected=SelectionIds.Count(),winner=WinningJoinGuard,ready,effective=Effective,errors,reloadError,returnReady,returnError,returnPending=returnTeams.PendingCount})}");
+        c.Reply($"LPLK_BOTPOP {JsonSerializer.Serialize(new{version="0.2.18",humans=botHumans,desired=botDesired,actual=botActual,removalAttempts=botRemovalAttempts,quota=Core.ConVar.Find<int>("bot_quota")?.Value,mode=Core.ConVar.Find<string>("bot_quota_mode")?.Value,teamT=new{humans=botHumanT,bots=botT,targetBots=botTargetT},teamCt=new{humans=botHumanCt,bots=botCt,targetBots=botTargetCt},teamMoves=botTeamMoves,balanceState=botBalanceState})}");
+        c.ReplyLplk($"LPLK_Teams 0.2.18: enabled={settings.Enabled}; ready={ready}; bridgeReady={BridgeReady()}; CT={score?.Ct}; T={score?.T}; source={tracker.Source}; rounds={rounds}; threshold={TeamPolicy.Threshold(settings,rounds)}; selected={SelectionIds.Count()}; errors={errors}; reloadError={reloadError??"none"}");
     }
     [Command("tsbscore")]
     public void ScoreCommand(ICommandContext c)
@@ -34,9 +34,10 @@ public sealed partial class Plugin
     private void SettingsRoot(IPlayer p)=>Page(p,"Teams · Einstellungen",_=>new (string,Action<IPlayer>)[]{
         ("Spielstand",a=>{Refresh();a.SendLplkChat($"[LPLK] CT {score?.Ct} : {score?.T} T | {ProtectedText()} | Grenze {TeamPolicy.Threshold(settings,rounds)} / {rounds}");}),
         ("Teamregeln",a=>SettingsMenu(a,0)),("Matchende",a=>SettingsMenu(a,1)),("Meldungen",a=>SettingsMenu(a,2)),("Texte",TextSettings)},OpenAdmin);
-    private void BotSettings(IPlayer p)=>Page(p,"Teams · Bots",_=>new (string,Action<IPlayer>)[]{
+    private void BotSettings(IPlayer p){var session=botVoteSession;Page(p,"Teams · Bots",_=>new (string,Action<IPlayer>)[]{
+        ("Botabstimmung starten",a=>StartManualBotVote(a,session,true)),
         ($"Füllziel: {(settings.BotFillSlots==0?"AUS":settings.BotFillSlots+" Spieler")}",a=>InputNumber(a,nameof(TeamSettings.BotFillSlots),"Füllziel (Menschen + Bots)",3)),
-        ($"Zwei-Spieler-Vote: {(settings.TwoPlayerBotVoteEnabled?"AN":"AUS")}",a=>Set(a,nameof(TeamSettings.TwoPlayerBotVoteEnabled),false,3,toggle:true))},OpenAdmin);
+        ($"Botabstimmungen: {(settings.TwoPlayerBotVoteEnabled?"AN":"AUS")}",a=>Set(a,nameof(TeamSettings.TwoPlayerBotVoteEnabled),false,3,toggle:true))},OpenAdmin);}
     private static readonly (string Name,string Label)[][] Groups=
     [
         [(nameof(TeamSettings.BotFillSlots),"Bot-Füllziel (0 = aus)"),(nameof(TeamSettings.AutoDetectMaxRounds),"Autorunden"),(nameof(TeamSettings.FallbackMaxRounds),"Ersatz-Rundenzahl"),(nameof(TeamSettings.BlockAtMaxRoundsPercent),"Sperranteil"),

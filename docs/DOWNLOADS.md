@@ -22,7 +22,7 @@
 | LPLK_FacadeSounds | 0.1.1 | [LPLK_FacadeSounds.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/facade-sounds-0.1.1/LPLK_FacadeSounds.zip) |
 | LPLK_Statistics | 0.3.2 | [LPLK_Statistics.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/statistics-0.3.2-weapons-0.2.15/LPLK_Statistics.zip) |
 | LPLK_Surf | 0.1.15 | [LPLK_Surf.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/rtv-countdown-maps-0.4.39-surf-0.1.15/LPLK_Surf.zip) |
-| LPLK_Teams | 0.2.17 | [LPLK_Teams.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/menus-2026.11.19/LPLK_Teams.zip) |
+| LPLK_Teams | 0.2.18 | [LPLK_Teams.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/teams-0.2.18-manual-botvote/LPLK_Teams.zip) |
 | LPLK_ThirdPerson | 0.1.11 | [LPLK_ThirdPerson.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/menus-2026.11.19/LPLK_ThirdPerson.zip) |
 | LPLK_Weapons | 0.2.15 | [LPLK_Weapons.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/statistics-0.3.2-weapons-0.2.15/LPLK_Weapons.zip) |
 | LPLK_Welcome | 0.1.0 | [LPLK_Welcome.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/welcome-0.1.0-statistics-0.2.25/LPLK_Welcome.zip) |

@@ -164,4 +164,19 @@ vote.NewMap();vote.Start([1,2],0);Check(vote.Check(1,[1,3])&&!vote.Suppressed,"D
 vote.NewMap();vote.Start([1,2],0);Check(vote.Check(1,[1])&&!vote.Suppressed,"Departure cancels");
 vote.NewMap();vote.Start([1,2],0);Check(!vote.Cast(2,true,30,[1,2]),"Boundary deadline rejects late votes");
 vote.Cancel();Check(!vote.Active&&!vote.Suppressed,"Cancellation cannot disable bots");
+for(int size=1;size<=4;size++)
+{
+ vote.NewMap();var ids=Enumerable.Range(1,size).Select(x=>(ulong)x).ToArray();
+ Check(vote.StartManual(ids,0)&&vote.Manual&&vote.RequiredYes==size,"Manual vote accepts "+size+" players");
+ long generation=vote.Generation;
+ Check(!vote.StartManual(ids,1)&&vote.Generation==generation&&vote.Deadline==30,"Repeated start cannot replace active vote");
+ for(int i=0;i<size;i++)Check(vote.Cast(ids[i],true,i+1,ids)&&vote.Suppressed==(i==size-1),"All "+size+" voters must agree: "+i);
+ Check(!vote.StartManual(ids,10),"Accepted pause cannot be reset manually");
+}
+vote.NewMap();Check(!vote.StartManual([],0)&&!vote.StartManual([1,2,3,4,5],0)&&!vote.StartManual([0],0),"Manual bounds and identity validated");
+vote.StartManual([1,2,3],0);vote.Cast(1,false,1,[1,2,3]);
+Check(vote.StartManual([1,2,3],2)&&vote.Yes==0,"Manual retry after rejection clears previous ballots");
+vote.Check(32,[1,2,3]);Check(vote.StartManual([1],33),"Manual retry after timeout");
+Check(vote.Check(34,[1,2])&&!vote.Suppressed,"Joining player cancels solo vote");
+vote.NewMap();Check(!vote.Start([1],0)&&!vote.Start([1,2,3],0),"Automatic offer remains exactly two players");
 Console.WriteLine($"{count} team policy/lifecycle/reference checks passed.");

@@ -8,8 +8,10 @@ void Set(string name,object? value)=>typeof(Plugin).GetField(name,BindingFlags.N
 T Get<T>(string name)=>(T)typeof(Plugin).GetField(name,BindingFlags.NonPublic|BindingFlags.Instance)!.GetValue(plugin)!;
 object? Call(string name,params object?[] args)=>typeof(Plugin).GetMethod(name,BindingFlags.NonPublic|BindingFlags.Instance)!.Invoke(plugin,args);
 var sessions=new Dictionary<ulong,ulong>{{1,1},{2,2},{3,3}};var teams=new Dictionary<ulong,int>{{1,2},{2,3},{3,1}};
+var messages=new List<(ulong Player,string Text)>();object? Record(ulong id,string text){messages.Add((id,text));return null;}
 IPlayer Player(ulong id)=>Proxy.Make<IPlayer>((m,a)=>m.Name switch{
  "get_IsValid" or "get_IsAuthorized"=>true,"get_IsFakeClient"=>false,"get_SteamID"=>id,"get_SessionId"=>sessions[id],"get_PlayerID" or "get_Slot"=>(int)id,
+ "get_Name"=>"Prüfspieler "+id,"SendChat"=>Record(id,(string)a![0]!),
  _=>Proxy.Empty(m.ReturnType)});
 var a=Player(1);var b=Player(2);var spectator=Player(3);world.OnlinePlayers=[a,b];Set("loaded",true);
 var currentMenus=new Dictionary<int,IMenuAPI>();
@@ -94,4 +96,49 @@ try
  invalidate.Invoke(null,[(nint?)1234]);Check(cache.GetValue(null) is null,"Empty cache invalidation remains safe");
 }
 finally{cache.SetValue(null,prior);}
+// Exercise the real chat handler and menu callbacks for every supported population.
+plugin=new Plugin(world.Core);Set("loaded",true);Set("botVoteStateReady",true);
+var manualSession=new BotVoteSession("manual-process","de_dust2","",1);Set("botVoteSession",manualSession);
+Set("settings",new TeamSettings{BotFillSlots=4,TwoPlayerBotVoteEnabled=true});
+Set("botVoteEligibility",(Func<IPlayer,bool>)(p=>teams[p.SteamID] is 2 or 3));
+var module=new LPLK.Common.ModuleSupport(world.Core,"LPLK_Teams","Teams","lplk.teams",_=>{});module.Active=true;Set("module",module);
+vote=Get<TwoPlayerBotVote>("botVote");
+for(ulong id=3;id<=5;id++){sessions[id]=id;teams[id]=id%2==0?2:3;}
+SwiftlyS2.Shared.Commands.ICommandContext Chat(IPlayer sender)=>Proxy.Make<SwiftlyS2.Shared.Commands.ICommandContext>((m,args)=>m.Name switch{"get_Sender"=>sender,"get_IsSentByPlayer"=>true,"get_Args"=>Array.Empty<string>(),_=>Proxy.Empty(m.ReturnType)});
+for(int size=1;size<=4;size++)
+{
+ vote.NewMap();world.OnlinePlayers=Enumerable.Range(1,size).Select(x=>Player((ulong)x)).ToList();
+ plugin.BotVoteCommand(Chat(world.OnlinePlayers[0]));
+ Check(vote.Active&&vote.Manual&&vote.RequiredYes==size,"Chat starts actual vote with "+size+" players and no current bots");
+ var shown=world.OnlinePlayers.ToDictionary(p=>p.PlayerID,p=>currentMenus[p.PlayerID]);
+ long generation=vote.Generation;plugin.BotVoteCommand(Chat(world.OnlinePlayers[0]));
+ Check(vote.Generation==generation&&vote.Yes==0,"Chat reopens without restarting deadline");shown[1]=currentMenus[1];
+ for(int i=0;i<size;i++)
+ {
+  var voter=world.OnlinePlayers[i];await shown[voter.PlayerID].Options[0].OnClickAsync(voter);
+  Check(vote.Suppressed==(i==size-1),"Real menu requires every yes: "+size+" / "+i);
+ }
+ plugin.BotVoteCommand(Chat(world.OnlinePlayers[0]));Check(vote.Suppressed&&!vote.Active,"Chat preserves accepted pause");
+}
+vote.NewMap();world.OnlinePlayers=[a,b];plugin.BotVoteCommand(Chat(a));var staleVoteMenu=currentMenus[1];
+await currentMenus[2].Options[1].OnClickAsync(b);plugin.BotVoteCommand(Chat(a));
+Check(vote.Active&&vote.Yes==0,"Chat retries rejected vote");await staleVoteMenu.Options[0].OnClickAsync(a);Check(vote.Yes==0,"Previous vote menu cannot cast into replacement vote");
+vote.Cancel();world.OnlinePlayers=[a,b,Player(3),Player(4),Player(5)];plugin.BotVoteCommand(Chat(a));Check(!vote.Active,"Five active humans rejected");
+teams[3]=1;world.OnlinePlayers=[a,spectator];plugin.BotVoteCommand(Chat(a));Check(vote.Active&&vote.RequiredYes==1,"Spectator is excluded from manual vote");
+vote.Cancel();world.OnlinePlayers=[a,b];
+Call("BotSettings",a);Check(!vote.Active,"Non-admin cannot open admin start path");
+world.Permissions.Add("lplk.admin");Call("BotSettings",a);var adminStart=world.Find("Botabstimmung starten");
+world.Permissions.Clear();await adminStart.OnClickAsync(a);Check(!vote.Active,"Revoked admin rights checked at click time");
+world.Permissions.Add("lplk.admin");Call("BotSettings",a);adminStart=world.Find("Botabstimmung starten");
+Set("botVoteSession",manualSession with{ServerCount=2});await adminStart.OnClickAsync(a);Check(!vote.Active,"Old-map admin menu cannot start a vote on next map");
+Call("BotSettings",a);await world.Find("Botabstimmung starten").OnClickAsync(a);Check(vote.Active&&vote.RequiredYes==2,"Actual admin menu starts vote");
+Check(messages.Count(m=>m.Text.Contains("[LPLK Admin]"))==1&&messages.Single(m=>m.Text.Contains("[LPLK Admin]")).Player==2,"Successful admin start notifies only other admins");
+Call("StartManualBotVote",a,Get<BotVoteSession>("botVoteSession"),true);Check(messages.Count(m=>m.Text.Contains("[LPLK Admin]"))==1,"Reopening an active vote is not announced as new admin action");
+vote.Cancel();Set("mapRuntimeUnloading",true);plugin.BotVoteCommand(Chat(a));Check(!vote.Active,"Map unload blocks chat start");Set("mapRuntimeUnloading",false);
+Set("settings",new TeamSettings{BotFillSlots=4,TwoPlayerBotVoteEnabled=false});plugin.BotVoteCommand(Chat(a));Check(!vote.Active,"Disabled voting respected");
+Set("settings",new TeamSettings{BotFillSlots=0,TwoPlayerBotVoteEnabled=true});plugin.BotVoteCommand(Chat(a));Check(!vote.Active,"Disabled bot management respected");
+Set("settings",new TeamSettings{BotFillSlots=4,TwoPlayerBotVoteEnabled=true});
+bool selecting=true;plugin.UseSharedInterface(Proxy.Make<SwiftlyS2.Shared.IInterfaceManager>((m,args)=>{if(m.Name=="TryGetSharedInterface"){args![1]=new Dictionary<string,Delegate>{{"selectionActive",(Func<bool>)(()=>selecting)}};return true;}return Proxy.Empty(m.ReturnType);}));
+plugin.BotVoteCommand(Chat(a));Check(!vote.Active,"Active map selection blocks manual start");
+selecting=false;plugin.BotVoteCommand(Chat(a));selecting=true;await currentMenus[1].Options[0].OnClickAsync(a);Check(vote.Yes==0,"Selection begun after opening prevents late vote click");
 Console.WriteLine($"{checks} BotVote menu/session/quota/startup checks passed");
