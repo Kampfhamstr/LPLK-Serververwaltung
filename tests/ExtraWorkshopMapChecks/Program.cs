@@ -40,6 +40,8 @@ Check(!markers.Observe(["123"],now.AddDays(6))&&markers.Snapshot()["123"]==now,"
 var restored=NewMapMarkers.Parse(JsonSerializer.Serialize(markers.Snapshot()));
 Check(restored.IsNew("123",now.AddDays(1))&&!restored.IsNew("123",now.AddDays(15)),"JSON reload preserves age");
 string existing=MapPolicy.VoteLabel(new MapEntry{Id="123",Name="<b>unsafe</b>",MinPlayers=6,MaxPlayers=30},true);
+var snowball=WorkshopDetails.Merge([new MapEntry{Id="3858220404",Name="Old",MinPlayers=1,MaxPlayers=18}],[new WorkshopItem("3858220404","Olsztyn <winter>",true,42,123)]).Single();
+Check(MapPolicy.SelectionLabel(snowball).Contains("Only Snowball")&&MapPolicy.VoteLabel(snowball,false).Contains("Only Snowball")&&MapPolicy.VoteLabel(snowball,false).Contains("&lt;winter&gt;")&&!snowball.Name.Contains("Only Snowball"),"Map hint survives authoritative title refresh and escapes workshop text");
 string label=restored.Label("123",existing,now);
 Check(label.StartsWith("<font color='#90EE90'><b>NEW</b></font> ")&&label.EndsWith(existing)&&!label.Contains("<b>unsafe"),"NEW preserves escaped name, limits and nomination marker");
 Check(restored.Label("123",existing,now.AddDays(15))==existing,"Expiry preserves original label exactly");

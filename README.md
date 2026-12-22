@@ -1,3 +1,5 @@
+Aktuell: [Wintermaps und Schneeball-Aufwärmen](docs/WINTERMAPS-SCHNEEBAELLE.md) – Maps 0.4.40 und SnowballWarmup 0.1.1.
+
 Aktuell: [Botabstimmung für 1–4 Spieler](docs/BOTABSTIMMUNG.md) – Teams 0.2.18.
 
 Aktuell: [RTV-Countdown mit Drei-Sekunden-Alert](docs/RTV-COUNTDOWN.md) – Maps 0.4.39 und Surf 0.1.15.

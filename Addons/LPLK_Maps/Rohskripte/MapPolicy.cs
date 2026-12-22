@@ -159,10 +159,11 @@ public static partial class MapPolicy
     public static bool Measured(MapEntry m)=>m.MeasurementVersion==2 && m.MeasuredAt is not null && m.TSpawns>0 && m.CtSpawns>0 && m.BombSites>=0 && m.Hostages>=0 && m.ProbeError is null;
     public static string VoteLabel(MapEntry m,bool nominated)
     {
-        return BlueName(m.Name)+Escape($" [{m.MinPlayers}–{m.MaxPlayers} Spieler]")+(nominated?"<font color='#55DD77'> · nominiert</font>":"");
+        return BlueName(DisplayName(m))+Escape($" [{m.MinPlayers}–{m.MaxPlayers} Spieler]")+(nominated?"<font color='#55DD77'> · nominiert</font>":"");
     }
     private static string BlueName(string name)=>"<font color='#6EA8FF'>"+Escape(name)+"</font>";
-    public static string SelectionLabel(MapEntry m)=>BlueName(m.Name)+Escape(Measured(m)?$" [{m.MinPlayers}–{m.MaxPlayers}]":" [Messung offen]");
+    public static string DisplayName(MapEntry m)=>m.Name+(m.Id=="3858220404"?" · Only Snowball":"");
+    public static string SelectionLabel(MapEntry m)=>BlueName(DisplayName(m))+Escape(Measured(m)?$" [{m.MinPlayers}–{m.MaxPlayers}]":" [Messung offen]");
     public static string Escape(string value)=>value.Replace("&","&amp;").Replace("<","&lt;").Replace(">","&gt;").Replace("\"","&quot;").Replace("'","&#39;");
     public static bool Matches(MapEntry m,string map,string workshop) => m.Workshop
         ? (!string.IsNullOrEmpty(workshop) ? workshop==m.Id : string.Equals(m.Name,Path.GetFileName(map),StringComparison.OrdinalIgnoreCase))

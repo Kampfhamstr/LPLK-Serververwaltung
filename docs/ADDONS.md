@@ -12,7 +12,7 @@
 | LPLK_Demos | 0.2.6 | [LPLK_Demos.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/write-windows-2026.12.06/LPLK_Demos.zip) |
 | LPLK_Economy | 0.12.18 | [LPLK_Economy.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/write-windows-2026.12.06/LPLK_Economy.zip) |
 | LPLK_Fluch | 0.1.11 | [LPLK_Fluch.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/menus-2026.11.19/LPLK_Fluch.zip) |
-| LPLK_Maps | 0.4.39 | [LPLK_Maps.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/rtv-countdown-maps-0.4.39-surf-0.1.15/LPLK_Maps.zip) |
+| LPLK_Maps | 0.4.40 | [LPLK_Maps.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/winter-maps-0.4.40-snowball-0.1.1/LPLK_Maps.zip) |
 | LPLK_NadeEffects | 0.1.11 | [LPLK_NadeEffects.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/menus-2026.11.19/LPLK_NadeEffects.zip) |
 | LPLK_Parachute | 0.1.14 | [LPLK_Parachute.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/menus-2026.11.19/LPLK_Parachute.zip) |
 | LPLK_Sounds | 0.1.18 (Testserver) | [LPLK_Sounds.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/sounds-0.1.18/LPLK_Sounds.zip) |
@@ -28,3 +28,5 @@
 | LPLK_Workshop | 0.1.3 | [LPLK_Workshop.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/fleet-2026.11.19-current/LPLK_Workshop.zip) |
 | LPLK_Zombie | 0.1.6 | [LPLK_Zombie.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/fleet-2026.11.19-current/LPLK_Zombie.zip) |
 | SerververwaltungBridge | 1.8.6 | [SerververwaltungBridge.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/fleet-2026.11.19-current/SerververwaltungBridge.zip) |
+
+| LPLK_SnowballWarmup | 0.1.1 | [LPLK_SnowballWarmup.zip](https://github.com/Kampfhamstr/LPLK-Serververwaltung/releases/download/winter-maps-0.4.40-snowball-0.1.1/LPLK_SnowballWarmup.zip) |
